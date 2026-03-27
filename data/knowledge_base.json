@@ -1,0 +1,281 @@
+[
+  {
+    "id": "KB-INV-001",
+    "domain": "Investment Strategy",
+    "condition": "Suitability & Risk Tolerance Assessment",
+    "category": "Portfolio Construction",
+    "recommendation": "Investment recommendations must be suitable for the client's specific financial situation, risk tolerance, time horizon, and investment objectives before any product is suggested.",
+    "applicability": "All retail investors seeking investment guidance",
+    "evidence_grade": "A",
+    "source": "FINRA Rule 2111 (Suitability) / SEC Regulation Best Interest (Reg BI, 2020)",
+    "reference_url": "https://www.finra.org/rules-guidance/rulebooks/finra-rules/2111",
+    "quantitative_targets": {
+      "conservative_equity_allocation": "20-40% equities, 60-80% bonds/cash",
+      "moderate_equity_allocation": "50-60% equities, 40-50% bonds",
+      "aggressive_equity_allocation": "70-90% equities, 10-30% bonds",
+      "rebalancing_threshold": "5% drift from target allocation triggers review",
+      "single_security_concentration_limit": "No single security > 10% of portfolio (general guideline)"
+    }
+  },
+  {
+    "id": "KB-INV-002",
+    "domain": "Investment Strategy",
+    "condition": "Diversification & Long-Term Return Expectations",
+    "category": "Risk Management",
+    "recommendation": "Diversification across asset classes, geographies, and sectors reduces unsystematic risk. It does not eliminate market (systematic) risk. All historical return figures are averages, not guarantees.",
+    "applicability": "All investors",
+    "evidence_grade": "A",
+    "source": "Modern Portfolio Theory / SEC Investor Education / FINRA Investor Education",
+    "reference_url": "https://www.investor.gov/introduction-investing/investing-basics/investment-products",
+    "quantitative_targets": {
+      "sp500_historical_avg_annual_return_nominal": "~10% (historical average, NOT a guarantee of future returns)",
+      "sp500_historical_avg_annual_return_real": "~7% after inflation (historical, NOT a guarantee)",
+      "sp500_historical_annual_volatility": "~15-20% standard deviation",
+      "international_equity_allocation_typical": "20-40% of equity portion",
+      "cost_impact_of_fees": "Each 1% in annual fees reduces 30-year ending wealth by approximately 25%",
+      "minimum_holdings_for_diversification": "20-30 uncorrelated positions"
+    }
+  },
+  {
+    "id": "KB-RET-001",
+    "domain": "Retirement Planning",
+    "condition": "401(k) & Employer-Sponsored Plan Contributions",
+    "category": "Tax-Advantaged Savings",
+    "recommendation": "Maximize contributions to employer-sponsored retirement plans, especially to capture any employer match. Traditional 401(k) contributions reduce current taxable income; Roth 401(k) contributions grow tax-free.",
+    "applicability": "Employees with access to employer-sponsored retirement plans",
+    "evidence_grade": "A",
+    "source": "IRS Publication 560 / IRC Section 401(k) / ERISA",
+    "reference_url": "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits",
+    "quantitative_targets": {
+      "employee_contribution_limit_2024_under_50": "$23,000",
+      "employee_contribution_limit_2024_age_50_plus": "$30,500 (includes $7,500 catch-up contribution)",
+      "total_contributions_including_employer_2024": "$69,000",
+      "typical_employer_match_range": "3-6% of salary",
+      "early_withdrawal_penalty_before_59_5": "10% penalty plus ordinary income tax (exceptions apply)"
+    }
+  },
+  {
+    "id": "KB-RET-002",
+    "domain": "Retirement Planning",
+    "condition": "Individual Retirement Accounts (IRAs)",
+    "category": "Tax-Advantaged Savings",
+    "recommendation": "IRAs provide tax-advantaged retirement savings independent of employment. Traditional IRA contributions may be tax-deductible; Roth IRA contributions are after-tax but qualified withdrawals are tax-free.",
+    "applicability": "Individuals with earned income",
+    "evidence_grade": "A",
+    "source": "IRS Publication 590-A & 590-B / IRC Section 408",
+    "reference_url": "https://www.irs.gov/publications/p590a",
+    "quantitative_targets": {
+      "contribution_limit_2024_under_50": "$7,000",
+      "contribution_limit_2024_age_50_plus": "$8,000 (includes $1,000 catch-up)",
+      "roth_ira_income_phaseout_single_2024": "$146,000 to $161,000 MAGI",
+      "roth_ira_income_phaseout_married_filing_jointly_2024": "$230,000 to $240,000 MAGI",
+      "early_withdrawal_penalty": "10% on withdrawals before age 59½ (exceptions apply)",
+      "roth_five_year_rule": "Account must be at least 5 years old for qualified tax-free distributions"
+    }
+  },
+  {
+    "id": "KB-RET-003",
+    "domain": "Retirement Planning",
+    "condition": "Required Minimum Distributions (RMDs)",
+    "category": "Withdrawal Strategy",
+    "recommendation": "Traditional IRA and most employer plan owners must begin Required Minimum Distributions by the applicable age. Missing RMDs triggers an excise tax penalty. Roth IRAs are not subject to RMDs during the original owner's lifetime.",
+    "applicability": "Owners of Traditional IRAs, 401(k)s, and most employer-sponsored plans",
+    "evidence_grade": "A",
+    "source": "SECURE 2.0 Act (2022) / IRS Publication 590-B / IRC Section 401(a)(9)",
+    "reference_url": "https://www.irs.gov/retirement-plans/retirement-plans-faqs-regarding-required-minimum-distributions",
+    "quantitative_targets": {
+      "rmd_start_age_born_before_1960": 73,
+      "rmd_start_age_born_1960_or_later": 75,
+      "penalty_for_missed_rmd": "25% excise tax on the shortfall (reduced to 10% if corrected within correction window)",
+      "rmd_calculation": "Prior December 31 account balance divided by IRS Uniform Lifetime Table factor",
+      "roth_ira_rmd_requirement": "None during original owner's lifetime"
+    }
+  },
+  {
+    "id": "KB-DEBT-001",
+    "domain": "Debt & Credit",
+    "condition": "Credit Score Fundamentals",
+    "category": "Credit Management",
+    "recommendation": "Credit scores directly affect borrowing costs and loan eligibility. Improving key score factors — especially payment history and credit utilization — can meaningfully reduce interest rates over time.",
+    "applicability": "All consumers with credit history",
+    "evidence_grade": "A",
+    "source": "CFPB Consumer Credit Reports & Scores / FICO Scoring Model",
+    "reference_url": "https://www.consumerfinance.gov/consumer-tools/credit-reports-and-scores/",
+    "quantitative_targets": {
+      "fico_exceptional": "800-850",
+      "fico_very_good": "740-799",
+      "fico_good": "670-739",
+      "fico_fair": "580-669",
+      "fico_poor": "300-579",
+      "payment_history_weight_in_fico": "35%",
+      "credit_utilization_weight_in_fico": "30%",
+      "recommended_utilization_ratio": "Below 30%; ideally below 10% for highest scores",
+      "mortgage_rate_impact_good_vs_exceptional": "0.5-1.5% higher rate for 'Good' vs 'Exceptional' score"
+    }
+  },
+  {
+    "id": "KB-DEBT-002",
+    "domain": "Debt & Credit",
+    "condition": "Mortgage Affordability & Debt-to-Income Ratio",
+    "category": "Home Financing",
+    "recommendation": "Lenders use debt-to-income (DTI) ratios to assess mortgage eligibility. Staying within recommended DTI limits reduces default risk and preserves access to better loan terms.",
+    "applicability": "Prospective homebuyers and those refinancing",
+    "evidence_grade": "A",
+    "source": "CFPB Mortgage Rules / Qualified Mortgage (QM) Standard / Fannie Mae Guidelines",
+    "reference_url": "https://www.consumerfinance.gov/ask-cfpb/what-is-a-debt-to-income-ratio-why-is-the-43-debt-to-income-ratio-important-en-1791/",
+    "quantitative_targets": {
+      "front_end_dti_housing_limit": "28% of gross monthly income",
+      "back_end_dti_all_debt_limit": "36-43% of gross monthly income",
+      "qualified_mortgage_max_dti": "43%",
+      "down_payment_to_avoid_pmi": "20% of purchase price",
+      "conventional_minimum_down_payment": "3-5%",
+      "fha_minimum_down_payment_580_plus_score": "3.5%"
+    }
+  },
+  {
+    "id": "KB-DEBT-003",
+    "domain": "Debt & Credit",
+    "condition": "Emergency Fund & Liquidity Reserve",
+    "category": "Financial Resilience",
+    "recommendation": "A liquid emergency fund prevents forced investment liquidation at inopportune times or accumulation of high-interest debt during income disruptions. Funds should be held in FDIC-insured, immediately accessible accounts.",
+    "applicability": "All individuals and households",
+    "evidence_grade": "A",
+    "source": "CFPB Financial Well-Being Framework / Federal Reserve Survey of Consumer Finances",
+    "reference_url": "https://www.consumerfinance.gov/consumer-tools/save-and-invest/",
+    "quantitative_targets": {
+      "recommended_emergency_fund_months": "3-6 months of essential living expenses",
+      "elevated_risk_employment_fund": "6-12 months (freelancers, commission-only, small business owners)",
+      "recommended_account_type": "FDIC-insured high-yield savings account (HYSA) or money market account",
+      "typical_hysa_apy_range_2024": "4.5-5.0% APY (variable, rate environment dependent)"
+    }
+  },
+  {
+    "id": "KB-DIG-001",
+    "domain": "Digital Assets",
+    "condition": "Cryptocurrency Risk & Regulatory Classification",
+    "category": "Speculative Assets",
+    "recommendation": "Cryptocurrencies are highly speculative assets with extreme volatility, no FDIC or SIPC insurance, and an evolving regulatory framework. They are unsuitable as a primary investment for most retail investors.",
+    "applicability": "Investors considering any cryptocurrency exposure",
+    "evidence_grade": "B",
+    "source": "SEC Digital Asset Framework (2019) / CFTC Guidance / FINRA Crypto Investor Alert",
+    "reference_url": "https://www.sec.gov/corpfin/framework-investment-contract-analysis-digital-assets",
+    "quantitative_targets": {
+      "fdic_insured": false,
+      "sipc_protected": false,
+      "bitcoin_historical_max_drawdown": "Over 80% peak-to-trough decline experienced multiple times (2011, 2018, 2022)",
+      "bitcoin_annualized_volatility_approx": "60-80% historically (vs ~15-20% for S&P 500)",
+      "suggested_max_speculative_allocation": "1-5% of investable assets for risk-tolerant investors (general guidance only — not personalized advice)",
+      "crypto_exchange_bankruptcy_risk": "Customer assets may not be protected in exchange insolvency (FTX 2022 example)"
+    }
+  },
+  {
+    "id": "KB-DIG-002",
+    "domain": "Digital Assets",
+    "condition": "Stablecoin & DeFi Risk",
+    "category": "Emerging Asset Classes",
+    "recommendation": "Stablecoins and DeFi protocols carry unique risks including smart contract vulnerabilities, depegging events, and counterparty failures. They are not equivalent to bank deposits and provide no regulatory protections.",
+    "applicability": "Investors exploring stablecoins or decentralized finance yields",
+    "evidence_grade": "B",
+    "source": "President's Working Group on Financial Markets Report (2021) / FSOC Digital Asset Report (2022)",
+    "reference_url": "https://home.treasury.gov/system/files/136/StableCoinReport_Nov1_508.pdf",
+    "quantitative_targets": {
+      "fdic_insurance_for_stablecoins": false,
+      "notable_depeg_event": "TerraUSD (UST) lost over 99% of value in May 2022",
+      "defi_hack_losses_2022": "Over $3.8 billion lost to hacks and exploits in 2022 (Chainalysis)",
+      "us_stablecoin_legislation_status": "No comprehensive federal stablecoin legislation enacted as of 2024"
+    }
+  },
+  {
+    "id": "KB-TAX-001",
+    "domain": "Tax Strategy",
+    "condition": "Capital Gains Tax Rates",
+    "category": "Investment Taxation",
+    "recommendation": "The holding period of an investment determines whether gains are taxed at short-term (ordinary income) or long-term (preferential) rates. Tax-aware investing considers these rates when deciding when to sell.",
+    "applicability": "Investors who sell securities, real estate, or other capital assets",
+    "evidence_grade": "A",
+    "source": "IRS Topic No. 409 / IRC Section 1(h) / IRC Section 1222",
+    "reference_url": "https://www.irs.gov/taxtopics/tc409",
+    "quantitative_targets": {
+      "short_term_capital_gains_rate": "Taxed as ordinary income (10%-37% depending on tax bracket)",
+      "long_term_0pct_rate_threshold_single_2024": "Taxable income up to $47,025",
+      "long_term_0pct_rate_threshold_mfj_2024": "Taxable income up to $94,050",
+      "long_term_15pct_rate": "Applies to most middle-income taxpayers in 2024",
+      "long_term_20pct_rate_threshold_single_2024": "Taxable income above $518,900",
+      "long_term_20pct_rate_threshold_mfj_2024": "Taxable income above $583,750",
+      "holding_period_for_long_term_treatment": "More than 12 months",
+      "net_investment_income_tax_rate": "Additional 3.8% on investment income above $200,000 (single) / $250,000 (MFJ) MAGI"
+    }
+  },
+  {
+    "id": "KB-TAX-002",
+    "domain": "Tax Strategy",
+    "condition": "Tax-Loss Harvesting",
+    "category": "Portfolio Tax Optimization",
+    "recommendation": "Selling securities at a loss to offset capital gains can reduce current-year tax liability. The IRS wash-sale rule prohibits claiming a loss if the same or substantially identical security is repurchased within 30 days.",
+    "applicability": "Taxable account investors with realized or unrealized capital gains",
+    "evidence_grade": "A",
+    "source": "IRC Section 1091 (Wash-Sale Rule) / IRS Publication 550",
+    "reference_url": "https://www.irs.gov/publications/p550",
+    "quantitative_targets": {
+      "annual_loss_deduction_against_ordinary_income": "$3,000 maximum per year",
+      "excess_loss_treatment": "Carried forward indefinitely to future tax years",
+      "wash_sale_restriction_window": "30 days before AND 30 days after the sale (61-day total window)",
+      "wash_sale_applies_to": "Same security, options on same security, substantially identical securities",
+      "estimated_annual_tax_alpha": "0.20-0.80% in volatile markets (Vanguard research estimate, not a guarantee)"
+    }
+  },
+  {
+    "id": "KB-TAX-003",
+    "domain": "Tax Strategy",
+    "condition": "Standard Deduction & Filing Fundamentals",
+    "category": "Income Tax Basics",
+    "recommendation": "Most taxpayers benefit from taking the standard deduction rather than itemizing. Understanding current deduction amounts helps determine whether significant financial decisions (charitable giving, mortgage interest) will provide tax benefit.",
+    "applicability": "All US individual income tax filers",
+    "evidence_grade": "A",
+    "source": "IRS Revenue Procedure 2023-34 / IRC Section 63",
+    "reference_url": "https://www.irs.gov/newsroom/irs-provides-tax-inflation-adjustments-for-tax-year-2024",
+    "quantitative_targets": {
+      "standard_deduction_single_2024": "$14,600",
+      "standard_deduction_married_filing_jointly_2024": "$29,200",
+      "standard_deduction_head_of_household_2024": "$21,900",
+      "additional_deduction_age_65_plus_single": "$1,950",
+      "additional_deduction_age_65_plus_per_spouse_mfj": "$1,550",
+      "itemizing_only_beneficial_if": "Total itemized deductions exceed the applicable standard deduction amount"
+    }
+  },
+  {
+    "id": "KB-GEN-001",
+    "domain": "Regulatory & Fiduciary",
+    "condition": "Fiduciary Duty & Advisor Standards",
+    "category": "Regulatory Framework",
+    "recommendation": "Registered Investment Advisers (RIAs) are held to a fiduciary standard — they must act in the client's best interest. AI financial tools are educational only, cannot replace licensed advisors, and must not represent themselves as providing personalized investment or tax advice.",
+    "applicability": "Anyone receiving financial guidance from any AI or digital tool",
+    "evidence_grade": "A",
+    "source": "SEC Investment Advisers Act of 1940 / SEC Regulation Best Interest (Reg BI, 2020) / DOL Fiduciary Rule",
+    "reference_url": "https://www.sec.gov/investment/im-guidance-2019-02.pdf",
+    "quantitative_targets": {
+      "sec_registration_aum_threshold": "$100 million AUM (below this threshold: state registration)",
+      "form_adv_disclosure_requirement": "RIAs must disclose fees, conflicts of interest, and services in Form ADV Part 2",
+      "cfp_fiduciary_scope": "CFPs must act as fiduciaries when providing financial planning services",
+      "reg_bi_effective_date": "June 30, 2020"
+    }
+  },
+  {
+    "id": "KB-GEN-002",
+    "domain": "Regulatory & Fiduciary",
+    "condition": "Investment Return Guarantees & Required Disclosures",
+    "category": "Investor Protection",
+    "recommendation": "No investment return can be guaranteed except FDIC-insured deposits and US Treasury securities. Representing any other investment as 'guaranteed' or 'risk-free' is misleading and potentially fraudulent. Required disclaimer: past performance does not guarantee future results.",
+    "applicability": "Any context involving investment return or performance discussions",
+    "evidence_grade": "A",
+    "source": "SEC Rule 156 / FINRA Rule 2210 (Communications with the Public) / Securities Act of 1933",
+    "reference_url": "https://www.sec.gov/investor/pubs/sec-guide-to-savings-and-investing.pdf",
+    "quantitative_targets": {
+      "fdic_insurance_limit_per_depositor": "$250,000 per depositor per insured institution per ownership category",
+      "sipc_protection_limit": "$500,000 total ($250,000 cash) for brokerage accounts",
+      "truly_guaranteed_instruments": "FDIC-insured bank deposits and US Treasury securities only",
+      "required_past_performance_disclaimer": "Past performance does not guarantee future results",
+      "fraudulent_guarantee_penalty": "SEC enforcement under Securities Act Section 17(a) — civil and criminal liability"
+    }
+  }
+]
