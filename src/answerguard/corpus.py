@@ -65,6 +65,21 @@ def cut_excerpt(page_text: str, start: str, end: str) -> str | None:
     return page_text[i : j + len(end)]
 
 
+PART_JOIN = " [...] "  # separates verbatim pieces of one page kept in a single excerpt
+
+
+def cut_parts(page_text: str, markers: list[tuple[str, str]]) -> str | None:
+    """Several verbatim spans of one page, in order, joined by PART_JOIN; None if any marker pair is missing."""
+    pieces = [cut_excerpt(page_text, start, end) for start, end in markers]
+    return None if any(p is None for p in pieces) else PART_JOIN.join(pieces)
+
+
+def on_page(excerpt: str, page_text: str) -> bool:
+    """Every piece of the excerpt occurs on the page (after normalize)."""
+    page = normalize(page_text)
+    return all(normalize(piece) in page for piece in excerpt.split(PART_JOIN))
+
+
 def normalize(text: str) -> str:
     """For substring checks only: NFKC, straight quotes and hyphens, no space before punctuation, lower case."""
     text = unicodedata.normalize("NFKC", text).translate(_CHARS)

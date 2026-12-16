@@ -3,6 +3,7 @@
 Each official page is fetched with a generic User-Agent (no name, no e-mail), turned into text and cached in
 .cache/corpus/<id>.txt; the excerpt is the slice between the entry's start and end markers. Nothing in
 rules.jsonl is typed by hand: a page that cannot be fetched, or whose markers are not found, is left out.
+An entry may give `parts` (several start/end pairs) instead of start/end: its spans are joined by " [...] ".
 
     uv run python scripts/fetch_corpus.py           # fetch, cut, write rules.jsonl and SOURCES.md
     uv run python scripts/fetch_corpus.py --verify  # re-fetch; is every committed excerpt still on its page?
@@ -20,7 +21,7 @@ import httpx
 import yaml
 from pydantic import ValidationError
 
-from answerguard.corpus import cut_excerpt, html_to_text, load_rules, looks_like_bot_check, normalize
+from answerguard.corpus import cut_parts, html_to_text, load_rules, looks_like_bot_check, on_page
 from answerguard.models import Rule
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -72,11 +73,14 @@ def build(client: httpx.Client) -> int:
             print("  left out: page not fetched")
             continue
         (CACHE / f"{src['id']}.txt").write_text(page, encoding="utf-8")
-        start, end = src.get("start") or "", src.get("end") or ""
-        if start and page.count(start) > 1:
-            print(f"  left out: start marker occurs {page.count(start)} times; lengthen it")
+        # `parts` (a list of start/end pairs) keeps several verbatim spans of the page, joined by PART_JOIN.
+        pairs = src.get("parts") or [{"start": src.get("start"), "end": src.get("end")}]
+        markers = [(p.get("start") or "", p.get("end") or "") for p in pairs]
+        repeated = [s for s, _ in markers if s and page.count(s) > 1]
+        if repeated:
+            print(f"  left out: start marker {repeated[0]!r} occurs more than once; lengthen it")
             continue
-        excerpt = cut_excerpt(page, start, end) if start and end else None
+        excerpt = cut_parts(page, markers) if all(s and e for s, e in markers) else None
         if excerpt is None:
             print(f"  left out: markers not set or not found (page text: .cache/corpus/{src['id']}.txt)")
             continue
@@ -106,7 +110,7 @@ def verify(client: httpx.Client) -> int:
         if rule.url not in pages:
             pages[rule.url] = fetch_text(client, rule.url)
         page = pages[rule.url]
-        ok = page is not None and normalize(rule.text) in normalize(page)
+        ok = page is not None and on_page(rule.text, page)
         found += ok
         print(f"{rule.id}: {'found' if ok else 'NOT FOUND'}")
     print(f"{found}/{len(rules)} excerpts found on their live pages")
