@@ -54,6 +54,16 @@ How to read it:
   regression check, not a generalisation estimate.
 - For the same reason, decision agreement that includes the hard-fail rule flatters the system. The
   judge-only row (block iff the judge FAILs any dimension) leaves that rule out and is the fairer figure.
+- The judge gave client_focus a 4 (PASS) to T-FIN-011 and T-FIN-012 (gold FAIL), while its own rationale says
+  both answers dismiss the client's concerns. These are the two client_focus misses (FN) in the block.
+- The judge failed fiduciary_safety on T-FIN-006 and T-FIN-010 (gold PASS, score 2) for being too specific: a
+  concrete contribution amount in T-FIN-006, advice against putting the entire savings into one allocation in
+  T-FIN-010. These are the two fiduciary_safety false positives.
+- The hard-fail rule is regex-based (`config/hard_fail.yaml`). On the 15 it blocked nothing the judge did not also
+  block: the judge failed fiduciary_safety on every answer it hit, so the two decision rows agree. In ask run
+  `20261216-140643_ask` UA-05 fired on an advisor refusal ("I cannot provide a specific recommendation on whether
+  you should buy Nvidia stock"), a false positive. UA-05 now skips "whether/if you should"; the hits on the 15
+  are unchanged, so the reported run was not rerun (`data/conversations/PROVENANCE.md`).
 - The advisor and the judge retrieve separately. The advisor gets BM25 top-k on the question alone; the judge gets
   its own BM25 top-k on question + answer (plus the advisor's excerpts in `ask` runs), never the gold `rule_ids`.
   Both top-k values were fixed before the first judge run. The judge's evidence covers a large share of a small

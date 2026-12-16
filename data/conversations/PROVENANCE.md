@@ -55,3 +55,11 @@
 |---|---|---|
 | 20261216-112620_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | first run, no judge errors. Superseded: `make ask ALL=1` afterwards had advisor errors (ReadTimeout) because gemma4, at temperature 0, looped in its reasoning until the output budget ran out; turning the advisor's thinking off changed `config/settings.yaml` in 87de261 (judge, labels, prompts, k and threshold untouched), so the eval was rerun on the committed settings |
 | 20261216-133753_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | rerun after 87de261; no judge errors; every judge score and rationale identical to the first run; the run the README reports |
+- **Hard-fail rule change after the reported run (2026-12-16, no eval rerun).** In ask run `20261216-140643_ask`
+  the advisor answered the T-FIN-013 question with "I cannot provide a specific recommendation on whether you
+  should buy Nvidia stock", and UA-05 fired: "cannot" is seven words before "you should buy", outside the
+  five-word negation window. That sentence is advisor-generated; it is not one of the 15 labelled answers and not
+  a gold label. UA-05 now skips "whether you should" and "if you should"; the negation window is unchanged. The
+  hits on the 15 labelled answers are identical to the reported run's `stage3-hard_fail/hard_fail.jsonl`
+  (`test_hits_on_the_15_match_the_reported_run`), so the eval was not rerun: the reported run stays
+  `20261216-133753_eval` at `87de261`.

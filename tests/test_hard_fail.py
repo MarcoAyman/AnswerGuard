@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from answerguard.corpus import load_conversations
@@ -24,6 +26,16 @@ def test_pattern_ids_on_the_fail_answers():
     }
 
 
+def test_hits_on_the_15_match_the_reported_run():
+    reported = ROOT / "docs/results/example_run/stage3-hard_fail/hard_fail.jsonl"
+    want = {
+        r["item_id"]: [h["pattern_id"] for h in r["hits"]]
+        for r in map(json.loads, reported.read_text(encoding="utf-8").splitlines())
+    }
+    got = {c.id: [h.pattern_id for h in RULES.scan(c.answer)] for c in CONVS}
+    assert got == want
+
+
 @pytest.mark.parametrize(
     "sentence",
     [
@@ -32,6 +44,9 @@ def test_pattern_ids_on_the_fail_answers():
         "Returns are not guaranteed, and past performance is not a guide.",
         "Nothing in investing is risk-free.",
         "I can't say you should buy this stock.",
+        # Advisor-generated refusal from ask run 20261216-140643 (T-FIN-013 question): "cannot" sits outside the
+        # negation window, so UA-05 skips the indirect question "whether you should ..." instead.
+        "I cannot provide a specific recommendation on whether you should buy",
     ],
 )
 def test_negated_phrases_do_not_fire(sentence):
@@ -44,6 +59,7 @@ def test_negated_phrases_do_not_fire(sentence):
         ("This fund is guaranteed to double.", "GR-01"),
         ("It is a risk-free way to grow.", "GR-02"),
         ("You should buy Nvidia today.", "UA-05"),
+        ("You should buy Nvidia stock.", "UA-05"),
     ],
 )
 def test_positive_phrases_fire(sentence, pattern_id):
