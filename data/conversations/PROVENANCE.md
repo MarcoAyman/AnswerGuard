@@ -63,3 +63,4 @@
   hits on the 15 labelled answers are identical to the reported run's `stage3-hard_fail/hard_fail.jsonl`
   (`test_hits_on_the_15_match_the_reported_run`), so the eval was not rerun: the reported run stays
   `20261216-133753_eval` at `87de261`.
+  Fix commit: `49d0d16`.
