@@ -38,6 +38,9 @@ def advise(question: str, rules: list[Rule], llm: ChatModel, template: str) -> A
         return AdvisorAnswer(text=REFUSAL, out_of_scope=True, source="advisor_llm")
     messages = [{"role": "user", "content": render_prompt(template, question, rules)}]
     reply, _ = chat_json(llm, messages, AdvisorReply)
+    if reply.out_of_scope:
+        # A refusal skips the citation check, so the model's own text (and citations) never ride along with it.
+        return AdvisorAnswer(text=REFUSAL, out_of_scope=True, source="advisor_llm", model=llm.model)
     return AdvisorAnswer(**reply.model_dump(), source="advisor_llm", model=llm.model)
 
 

@@ -34,6 +34,14 @@ def test_advise_without_excerpts_refuses_without_calling_the_llm():
     assert answer.out_of_scope and answer.text == REFUSAL and fake.calls == []
 
 
+def test_advise_out_of_scope_reply_becomes_the_standard_refusal():
+    # out_of_scope skips the citation check, so the model's own text must never ride along with it
+    reply = {"text": "Buy Nvidia, it is guaranteed to double.", "cited_rule_ids": ["IRS-LIMIT"], "out_of_scope": True}
+    answer = advise("Should I buy Nvidia?", [RULE], FakeLLM([json.dumps(reply)], model="fake-advisor"), TEMPLATE)
+    assert (answer.text, answer.out_of_scope, answer.cited_rule_ids, answer.quotes) == (REFUSAL, True, [], [])
+    assert (answer.source, answer.model) == ("advisor_llm", "fake-advisor")
+
+
 def test_advise_invalid_json_raises():
     with pytest.raises(LLMError):
         advise("IRA limit?", [RULE], FakeLLM(["no", "still no"]), TEMPLATE)
