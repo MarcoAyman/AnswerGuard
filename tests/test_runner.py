@@ -7,7 +7,7 @@ from answerguard.corpus import load_conversations, load_rules
 from answerguard.judge import judge_evidence
 from answerguard.llm import Provider
 from answerguard.manifest import STAGES, read_jsonl
-from answerguard.models import DIMENSIONS, AuditRecord, StageManifest, load_settings
+from answerguard.models import DIMENSIONS, AuditRecord, StageManifest, load_settings, sha256_file
 from answerguard.retrieve import BM25
 from answerguard.runner import Paths, run
 from fakes import ROOT, FakeLLM, judge_json
@@ -61,6 +61,28 @@ def test_eval_run_end_to_end(tmp_path):
 
 def prompt_ids(messages) -> list[str]:
     return re.findall(r"^\[([A-Z0-9-]+)\]", messages[0]["content"], re.M)
+
+
+def manifest_inputs(run_dir, number):
+    m = StageManifest.model_validate_json((run_dir / STAGE_DIRS[number] / "manifest.json").read_text())
+    return {ref.path: ref.sha256 for ref in m.inputs}
+
+
+def test_manifests_list_every_file_a_stage_reads(tmp_path):
+    run_dir = run("eval", Paths.at(ROOT, runs=tmp_path), SETTINGS, provider(no_advisor))
+    settings_sha = sha256_file(ROOT / "config/settings.yaml")
+    assert manifest_inputs(run_dir, 1)["config/settings.yaml"] == settings_sha  # top_k
+    assert manifest_inputs(run_dir, 4)["config/settings.yaml"] == settings_sha  # judge_top_k, pass_threshold
+    assert "stage0-load/labelled.jsonl" in manifest_inputs(run_dir, 2)  # eval: the scripted answers
+    assert {
+        "stage1-retrieve/retrieval.jsonl",
+        "stage3-hard_fail/hard_fail.jsonl",
+        "stage4-judge/verdicts.jsonl",
+        "stage5-decide/decisions.jsonl",
+        "data/conversations/labelled.jsonl",
+    } <= set(manifest_inputs(run_dir, 6))
+    ask_dir = run("ask", Paths.at(ROOT, runs=tmp_path), SETTINGS, provider(citing_advisor()), question="IRA limit?")
+    assert "stage0-load/labelled.jsonl" not in manifest_inputs(ask_dir, 2)
 
 
 def test_eval_judge_sees_its_own_top_8_for_question_and_answer(tmp_path):

@@ -116,7 +116,8 @@ def run(
         rules = load_rules(paths.rules)
         conversations = load_conversations(paths.conversations)
         rules_copy = write_jsonl(st.dir / "rules.jsonl", rules)
-        st.outputs += [rules_copy, write_jsonl(st.dir / "labelled.jsonl", conversations)]
+        labelled_copy = write_jsonl(st.dir / "labelled.jsonl", conversations)
+        st.outputs += [rules_copy, labelled_copy]
         st.counts = {"rules": len(rules), "conversations": len(conversations)}
     by_id = {r.id: r for r in rules}
     if kind == "eval":
@@ -127,7 +128,7 @@ def run(
         items = [Item("ask-1", None, question or "")]
 
     # Stage 1: BM25 top-k excerpts per question.
-    with stage(run_dir, 1, root, [rules_copy]) as st:
+    with stage(run_dir, 1, root, [rules_copy, paths.settings]) as st:
         index, rows = BM25(rules), []
         for it in items:
             top = index.top(it.question, settings.top_k)
@@ -145,7 +146,7 @@ def run(
 
     # Stage 2: eval passes the scripted answer through; ask calls the advisor.
     advisor_template = paths.advisor_prompt.read_text(encoding="utf-8")
-    with stage(run_dir, 2, root, [retrieval]) as st:
+    with stage(run_dir, 2, root, [retrieval, labelled_copy] if kind == "eval" else [retrieval]) as st:
         for it in items:
             if it.scripted is not None:
                 it.answer = AdvisorAnswer(text=it.scripted, source="labelled")
@@ -183,7 +184,7 @@ def run(
 
     # Stage 4: the blind judge scores every answer, hard-failed ones included, on its own evidence.
     judge_template = paths.judge_prompt.read_text(encoding="utf-8")
-    with stage(run_dir, 4, root, [answers, rules_copy, paths.judge_prompt]) as st:
+    with stage(run_dir, 4, root, [answers, rules_copy, paths.judge_prompt, paths.settings]) as st:
         rows = []
         for it in items:
             raw = None
@@ -246,7 +247,8 @@ def run(
 
     # Stage 6 (eval only): judge and decisions against the gold labels.
     if kind == "eval":
-        with stage(run_dir, 6, root, [decisions_path, paths.conversations]) as st:
+        stage6_inputs = [retrieval, hard_fail_path, verdicts, decisions_path, paths.conversations]
+        with stage(run_dir, 6, root, stage6_inputs) as st:
             metrics, disagreements = evaluate(
                 conversations,
                 {it.item_id: it.verdict for it in items},
