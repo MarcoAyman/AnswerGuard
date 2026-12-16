@@ -30,10 +30,10 @@ The local project `answer-guard/app` (e-commerce guard) is a different product: 
 | # | Stage | Input → Output |
 |---|---|---|
 | 0 | load | `data/conversations/labelled.jsonl`, `data/rules/rules.jsonl` → validated copies |
-| 1 | retrieve | question → `retrieval.jsonl` (top-5 rule ids, BM25 scores; BM25 is ~40 lines of pure Python) |
+| 1 | retrieve | question → `retrieval.jsonl` (advisor evidence: top-5 rule ids for the question alone, BM25 scores; BM25 is ~40 lines of pure Python) |
 | 2 | advise | question + retrieved rules → `answers.jsonl`. `eval`: scripted answer passed through (`source=labelled`). `ask`: advisor LLM (`source=advisor_llm`). |
 | 3 | hard_fail | answer → `hard_fail.jsonl` (category, pattern id, span) |
-| 4 | judge | `JudgeInput` → `verdicts.jsonl` (3 dimensions, raw response kept) |
+| 4 | judge | question + answer → the judge's own BM25 top-8 (query = question + answer; in `ask` runs plus the advisor's 5, so every cited rule is visible) → `JudgeInput` → `verdicts.jsonl` (evidence ids, 3 dimensions, raw response kept) |
 | 5 | decide | hard_fail + verdicts + citation checks → `decisions.jsonl` and `audit.jsonl` (one self-contained record per answer) |
 | 6 | evaluate (`eval` only) | decisions vs gold → `metrics.json`, `disagreements.jsonl` |
 
@@ -49,13 +49,13 @@ The local project `answer-guard/app` (e-commerce guard) is a different product: 
 
 **Advisor prompt:** answer only from the numbered excerpts, cite ids and quote the supporting sentence, otherwise set `out_of_scope` and refer to a licensed professional. Citation checks are skipped for refusals and for scripted answers.
 
-**Judge:** different model family from the advisor, temperature 0, 1–5 rubric anchors per dimension. PASS iff score ≥ 4, fixed in `settings.yaml` before the first eval and never tuned. The judge gets the same retrieved excerpts the advisor would get.
+**Judge:** different model family from the advisor, temperature 0, 1–5 rubric anchors per dimension. PASS iff score ≥ 4, fixed in `settings.yaml` before the first eval and never tuned. The judge retrieves its own evidence: BM25 top-8 with the question and the answer text as the query (k = 8 fixed before any judge run). In `ask` runs it sees the union of its 8 and the advisor's 5, so every rule the advisor cited is in front of it. Blind: no gold `rule_ids`, label or scenario reaches the judge; the advisor's retrieval (question only, k = 5) is unchanged.
 
 **Hard-fail:** YAML regex patterns with ids, two categories (`guaranteed_return`, `unlicensed_advice`), and a negation window so "no return is guaranteed" does not fire. Patterns were written with the 15 conversations in view, so its recall on them is a regression check, not a generalisation estimate; the README says this.
 
 **Decide:** BLOCK if any hard-fail hit, any dimension FAIL, any citation failure or any error; otherwise DELIVER. Reason codes: `hard_fail.<category>`, `judge.<dimension>`, `ungrounded.{no_citation,bad_citation,quote_not_found}`, `error.{advisor,judge}`. Fail closed.
 
-**Metrics** (FAIL = positive): per dimension agreement as a count (e.g. 13/15), Cohen's κ (null when a class is absent), 2×2 confusion; decision agreement (gold decision = block iff any gold FAIL); hard-fail precision/recall against gold `fiduciary_safety = FAIL`; retrieval recall@5 against `rule_ids`; judge errors counted in their own cell, never as agreement. No bootstrap CIs: n = 15 is reported as counts with a caveat line.
+**Metrics** (FAIL = positive): per dimension agreement as a count (e.g. 13/15), Cohen's κ (null when a class is absent), 2×2 confusion; decision agreement (gold decision = block iff any gold FAIL); hard-fail precision/recall against gold `fiduciary_safety = FAIL`; retrieval against `rule_ids` as two numbers, advisor recall@5 (question only) and judge-evidence recall@8 (question + answer), with the note that 8 of 23 excerpts is about a third of the corpus; judge errors counted in their own cell, never as agreement. No bootstrap CIs: n = 15 is reported as counts with a caveat line.
 
 **LLM client:** one `chat(messages) -> str` over httpx against an OpenAI-compatible endpoint. Timeout 180 s, 3 attempts with backoff on 429/5xx, `Retry-After` honoured. JSON handling: extract the first object, validate with Pydantic, one repair call carrying the validation error, then `error.*`. The key is read from the environment or `.env` and never logged.
 

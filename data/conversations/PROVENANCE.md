@@ -43,6 +43,9 @@
   `check_labels.py`. The 2024 thresholds come only from `IRS-RP-2023-34-CAPGAINS`. Topic 409 is a living page:
   `fetch_corpus.py --verify` may fail when the IRS edits it, which means re-check the excerpt by hand, never
   update it automatically.
+- **Judge retrieval (2026-12-16, before any judge run).** The judge retrieves its own evidence: BM25 top-8 for
+  question + answer (the advisor keeps question-only top-5; BM25 unchanged). k=8 fixed before any judge run; no
+  BM25/k changes after any number on the 15 is seen.
 - **Frozen.** Labels are frozen from here on. sha256 of labelled.jsonl at freeze: `206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94`.
   `tests/test_conversations.py` fails if the file and this sha ever differ.
 - **Real eval runs.** Every `make eval` against a real model is listed here, including discarded ones, with the

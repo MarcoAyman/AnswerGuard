@@ -52,7 +52,7 @@ def test_sha256_text():
 
 def test_settings_file_is_valid():
     s = load_settings(ROOT / "config/settings.yaml")
-    assert (s.pass_threshold, s.top_k, s.temperature) == (4, 5, 0.0)
+    assert (s.pass_threshold, s.top_k, s.judge_top_k, s.temperature) == (4, 5, 8, 0.0)
     assert s.profiles["ollama"].advisor_model == "gemma4:12b-it-qat-32k"
     assert s.profiles["ollama"].judge_model == "qwen3.5:9b-32k"
     assert s.max_tokens < s.profiles["ollama"].context_tokens == 32768

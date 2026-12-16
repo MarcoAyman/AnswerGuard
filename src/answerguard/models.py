@@ -182,7 +182,8 @@ class Profile(BaseModel):
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid")
     pass_threshold: int = Field(ge=1, le=5)
-    top_k: int = Field(ge=1, le=20)
+    top_k: int = Field(ge=1, le=20)  # advisor: BM25 on the question alone
+    judge_top_k: int = Field(ge=1, le=20)  # judge: its own BM25 on question + answer
     temperature: float = Field(ge=0, le=2)
     max_tokens: int = Field(ge=1)
     timeout_s: float = Field(gt=0)

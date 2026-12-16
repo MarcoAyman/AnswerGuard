@@ -1,6 +1,7 @@
 # Fixed before the first eval run and never tuned (spec section 3, Judge).
 pass_threshold: 4        # a dimension is PASS iff the judge's 1-5 score >= this
-top_k: 5                 # excerpts retrieved per question (advisor and judge see the same ones)
+top_k: 5                 # advisor: BM25 top-k excerpts for the question alone
+judge_top_k: 8           # judge: its own BM25 top-k for question + answer (plus the advisor's ids in `ask` runs)
 temperature: 0.0         # both agents; one pass, no response cache (spec decision 7)
 max_tokens: 8192         # output budget (reasoning models think before the JSON); every call checks it fits
 timeout_s: 180
