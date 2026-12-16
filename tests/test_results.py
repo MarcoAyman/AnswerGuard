@@ -130,5 +130,5 @@ def test_readme_keeps_the_honesty_notes():
 def test_readme_block_matches_latest_json():
     latest = ROOT / "docs/results/latest.json"
     if not latest.exists():
-        pytest.skip("no committed results yet (Task 16 writes them)")
+        pytest.skip("no committed results yet (`make readme` writes them)")
     assert render(json.loads(latest.read_text(encoding="utf-8"))) in (ROOT / "README.md").read_text(encoding="utf-8")

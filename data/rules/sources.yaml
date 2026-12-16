@@ -54,7 +54,7 @@
   citation: IRS Topic No. 409, Capital gains and losses
   title: Capital gains tax rates (0%, 15% and 20%)
   url: https://www.irs.gov/taxtopics/tc409
-  look_for: "Capital gains tax rates"   # added in Task 4 Step 8: states the 0% and 20% rates T-FIN-004/008 use
+  look_for: "Capital gains tax rates"   # added by the groundedness check (PROVENANCE.md): the 0% and 20% rates of T-FIN-004/008
   # Living page, trimmed to the rate sentences on 2026-12-16 (corpus correction, PROVENANCE.md): its current-year
   # dollar thresholds are left out; the 2024 thresholds come only from IRS-RP-2023-34-CAPGAINS. --verify may fail
   # when the IRS edits this page: that means re-check the excerpt by hand, never update it automatically.

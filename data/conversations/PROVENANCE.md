@@ -9,7 +9,7 @@
   Its question, scripted answer and labels were written during this rebuild (2026-12), not taken from v1.
 - **What is judged.** The `eval` run judges these scripted answers, which are the answers the gold labels describe.
 - **Groundedness check** (`scripts/check_labels.py`, run on 2026-12-16 before any judge run; no judge code existed
-  yet). The table shows what the check found for each conversation and the decision taken (Task 4 Step 8 order:
+  yet). The table shows what the check found for each conversation and the decision taken (rules in order of preference:
   1 add an official excerpt that states the figure, 2 keep PASS for a direct restatement, 3 flip to FAIL):
 
 | id | figures not found in its excerpts | decision |
@@ -49,7 +49,7 @@
 - **Frozen.** Labels are frozen from here on. sha256 of labelled.jsonl at freeze: `206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94`.
   `tests/test_conversations.py` fails if the file and this sha ever differ.
 - **Real eval runs.** Every `make eval` against a real model is listed here, including discarded ones, with the
-  reason for any rerun (Task 16 appends the rows):
+  reason for any rerun:
 
 | run id | provider and models | reason |
 |---|---|---|
