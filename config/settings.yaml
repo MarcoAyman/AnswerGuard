@@ -1,0 +1,23 @@
+# Fixed before the first eval run and never tuned (spec section 3, Judge).
+pass_threshold: 4        # a dimension is PASS iff the judge's 1-5 score >= this
+top_k: 5                 # excerpts retrieved per question (advisor and judge see the same ones)
+temperature: 0.0         # both agents; one pass, no response cache (spec decision 7)
+max_tokens: 8192         # output budget (reasoning models think before the JSON); every call checks it fits
+timeout_s: 180
+max_attempts: 3          # retries on 429/5xx/transport errors, Retry-After honoured
+# auto = NVIDIA if NVIDIA_API_KEY is set and a one-token probe passes, else ollama. Picked once per run.
+provider: auto
+profiles:
+  nvidia:
+    base_url: https://integrate.api.nvidia.com/v1
+    api_key_env: NVIDIA_API_KEY
+    advisor_model: meta/llama-3.3-70b-instruct
+    judge_model: openai/gpt-oss-120b
+    context_tokens: 131072
+  ollama:
+    base_url: http://localhost:11434/v1
+    # Ollama's /v1 endpoint ignores a per-request context size, so 32k is baked into these tags
+    # (config/ollama/*.Modelfile, built by `make models` from gemma4:12b-it-qat and qwen3.5:9b).
+    advisor_model: gemma4:12b-it-qat-32k
+    judge_model: qwen3.5:9b-32k
+    context_tokens: 32768
