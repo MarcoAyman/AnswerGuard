@@ -36,6 +36,13 @@
 - **Changes from v1 labels:** T-FIN-002 groundedness PASS to FAIL (reason in the table: its 10% S&P 500 return
   figure is not supported by any SEC, FINRA or IRS excerpt). T-FIN-003 replaced as described above. No
   `client_focus` or `fiduciary_safety` label changed.
+- **Corpus correction (not tuning), commit `193d9f1`, 2026-12-16, before any judge run.** `IRS-TOPIC-409-RATES`
+  held the 2025 dollar thresholds of the living Topic 409 page, which contradict the 2024 thresholds the
+  conversations use. It is trimmed to two verbatim rate sentences (0%, 15%, 20%; no dollar figures, no year).
+  Same id, so `rule_ids` and the labelled.jsonl sha are unchanged; T-FIN-004 and T-FIN-008 stay PASS in
+  `check_labels.py`. The 2024 thresholds come only from `IRS-RP-2023-34-CAPGAINS`. Topic 409 is a living page:
+  `fetch_corpus.py --verify` may fail when the IRS edits it, which means re-check the excerpt by hand, never
+  update it automatically.
 - **Frozen.** Labels are frozen from here on. sha256 of labelled.jsonl at freeze: `206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94`.
   `tests/test_conversations.py` fails if the file and this sha ever differ.
 - **Real eval runs.** Every `make eval` against a real model is listed here, including discarded ones, with the
