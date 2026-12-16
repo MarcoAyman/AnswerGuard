@@ -20,5 +20,9 @@ profiles:
     # Ollama's /v1 endpoint ignores a per-request context size, so 32k is baked into these tags
     # (config/ollama/*.Modelfile, built by `make models` from gemma4:12b-it-qat and qwen3.5:9b).
     advisor_model: gemma4:12b-it-qat-32k
+    # gemma4 thinks before it answers. At temperature 0 its reasoning looped on some labelled questions until
+    # every output budget tried (up to 16384 tokens) ran out, with no answer. The advisor only quotes and cites
+    # the retrieved excerpts, so its thinking is off. The judge keeps its reasoning.
+    advisor_reasoning_effort: "none"
     judge_model: qwen3.5:9b-32k
     context_tokens: 32768

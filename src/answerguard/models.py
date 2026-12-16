@@ -178,6 +178,8 @@ class Profile(BaseModel):
     judge_model: str
     context_tokens: int = Field(ge=1024)
     api_key_env: str | None = None
+    # Sent as reasoning_effort on every advisor call when set; "none" turns a thinking model's reasoning off.
+    advisor_reasoning_effort: Literal["none", "low", "medium", "high"] | None = None
 
 
 class Settings(BaseModel):

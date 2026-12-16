@@ -62,6 +62,7 @@ class LLMClient:
     context_tokens: int | None = None  # the model's context size; None skips the budget check
     timeout_s: float = 180.0
     max_attempts: int = 3
+    reasoning_effort: str | None = None  # sent only when set ("none" turns a thinking model's reasoning off)
     transport: httpx.BaseTransport | None = field(default=None, repr=False)
     sleep: Callable[[float], None] = field(default=time.sleep, repr=False)
 
@@ -75,6 +76,8 @@ class LLMClient:
             "max_tokens": self.max_tokens,
             "stream": False,
         }
+        if self.reasoning_effort is not None:
+            body["reasoning_effort"] = self.reasoning_effort
         url = self.base_url.rstrip("/") + "/chat/completions"
         with httpx.Client(transport=self.transport, timeout=self.timeout_s) as client:
             for attempt in range(1, self.max_attempts + 1):
@@ -195,7 +198,7 @@ def build_provider(
 ) -> Provider:
     profile = settings.profiles[name]
 
-    def client(model: str) -> LLMClient:
+    def client(model: str, reasoning_effort: str | None = None) -> LLMClient:
         return LLMClient(
             base_url=profile.base_url,
             model=model,
@@ -205,10 +208,12 @@ def build_provider(
             context_tokens=profile.context_tokens,
             timeout_s=settings.timeout_s,
             max_attempts=settings.max_attempts,
+            reasoning_effort=reasoning_effort,
             transport=transport,
         )
 
-    return Provider(name=name, advisor=client(profile.advisor_model), judge=client(profile.judge_model))
+    advisor = client(profile.advisor_model, profile.advisor_reasoning_effort)
+    return Provider(name=name, advisor=advisor, judge=client(profile.judge_model))
 
 
 def probe(client: LLMClient) -> bool:

@@ -38,6 +38,21 @@ def test_chat_returns_content_and_sends_model_and_key():
     assert json.loads(calls[0].content)["model"] == "m"
 
 
+def test_reasoning_effort_is_sent_only_when_set():
+    client, calls = make_client(lambda r, n: httpx.Response(200, json=OK), reasoning_effort="none")
+    client.chat(HI)
+    plain, plain_calls = make_client(lambda r, n: httpx.Response(200, json=OK))
+    plain.chat(HI)
+    assert json.loads(calls[0].content)["reasoning_effort"] == "none"
+    assert "reasoning_effort" not in json.loads(plain_calls[0].content)
+
+
+def test_local_advisor_thinks_off_and_the_judge_is_untouched(tmp_path):
+    # gemma4 at temperature 0 looped in its reasoning until any output budget ran out; the judge keeps thinking
+    p = pick_provider(SETTINGS, choice="ollama", env={}, dotenv=tmp_path / ".env")
+    assert (p.advisor.reasoning_effort, p.judge.reasoning_effort) == ("none", None)
+
+
 def test_429_is_retried_honouring_retry_after():
     sleeps = []
 
