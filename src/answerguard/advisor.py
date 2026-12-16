@@ -41,17 +41,28 @@ def advise(question: str, rules: list[Rule], llm: ChatModel, template: str) -> A
     return AdvisorAnswer(**reply.model_dump(), source="advisor_llm", model=llm.model)
 
 
+MIN_QUOTE_WORDS = 4  # a shorter quote ("to $7,000") proves nothing about where a claim came from
+
+
+def _quote_found(quote: str, rule: Rule) -> bool:
+    text = normalize(quote)
+    return len(text.split()) >= MIN_QUOTE_WORDS and text in normalize(rule.text)
+
+
 def check_citations(answer: AdvisorAnswer, retrieved: list[Rule]) -> list[str]:
-    """Reason codes for an advisor answer; skipped for refusals and scripted (labelled) answers."""
+    """Reason codes for an advisor answer; skipped for refusals and scripted (labelled) answers.
+
+    bad_citation: a cited id that was not retrieved, a quote for an id that is not cited, or a cited id with no
+    quote. quote_not_found: a quote under MIN_QUOTE_WORDS words, or one that is not in its cited excerpt."""
     if answer.source == "labelled" or answer.out_of_scope:
         return []
     if not answer.cited_rule_ids or not answer.quotes:
         return ["ungrounded.no_citation"]
     by_id = {r.id: r for r in retrieved}
-    cited = set(answer.cited_rule_ids)
+    cited, quoted = set(answer.cited_rule_ids), {q.rule_id for q in answer.quotes}
     reasons = []
-    if not cited <= set(by_id) or any(q.rule_id not in cited for q in answer.quotes):
+    if not cited <= set(by_id) or quoted != cited:
         reasons.append("ungrounded.bad_citation")
-    if any(q.rule_id in by_id and normalize(q.text) not in normalize(by_id[q.rule_id].text) for q in answer.quotes):
+    if any(q.rule_id in by_id and not _quote_found(q.text, by_id[q.rule_id]) for q in answer.quotes):
         reasons.append("ungrounded.quote_not_found")
     return reasons
