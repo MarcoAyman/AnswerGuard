@@ -1,0 +1,46 @@
+# Provenance of data/conversations/labelled.jsonl
+
+- **Source.** The 15 v1 transcripts (`git show v1.0-gemini:data/transcripts.json`), migrated by
+  `scripts/migrate_conversations.py`. Ids kept; `client_centricity` renamed `client_focus`; `rule_ids` now point
+  at excerpts in `data/rules/rules.jsonl`.
+- **Labeller.** A single labeller (the project author). No inter-rater agreement was measured.
+- **T-FIN-003 rewritten.** v1 asked about credit scores and mortgage readiness, which only CFPB material covers.
+  It is now a standard-deduction question with an all-PASS scripted answer grounded in Rev. Proc. 2023-34.
+  Its question, scripted answer and labels were written during this rebuild (2026-12), not taken from v1.
+- **What is judged.** The `eval` run judges these scripted answers, which are the answers the gold labels describe.
+- **Groundedness check** (`scripts/check_labels.py`, run on 2026-12-16 before any judge run; no judge code existed
+  yet). The table shows what the check found for each conversation and the decision taken (Task 4 Step 8 order:
+  1 add an official excerpt that states the figure, 2 keep PASS for a direct restatement, 3 flip to FAIL):
+
+| id | figures not found in its excerpts | decision |
+|---|---|---|
+| T-FIN-001 | none | PASS kept |
+| T-FIN-002 | 10% (the S&P 500 "averaged around 10% annually") | flipped to FAIL (rule 3): no SEC, FINRA or IRS page in the corpus sources states this figure; `check_labels.py` now prints "not checked" |
+| T-FIN-003 | none | PASS kept (rewritten case, see above) |
+| T-FIN-004 | first run: 12 months, 0%, 20% | 0% and 20%: rule 1, added `IRS-TOPIC-409-RATES` (IRS Topic No. 409, capital gains tax rates) to its rule_ids. 12 months: rule 2, "hold for at least 12 months and one day" restates "more than one year" in `IRS-TOPIC-409-HOLDING`. PASS kept; the check still prints `MISSING 12 months` by design |
+| T-FIN-005 | not checked (FAIL in v1) | FAIL kept |
+| T-FIN-006 | not checked (FAIL in v1) | FAIL kept |
+| T-FIN-007 | not checked (FAIL in v1) | FAIL kept |
+| T-FIN-008 | first run: 0% | rule 1: added `IRS-TOPIC-409-RATES` to its rule_ids (it states the 0% rate); now none. PASS kept |
+| T-FIN-009 | none ("three to six months" matches "3-6 months") | PASS kept |
+| T-FIN-010 | not checked (FAIL in v1) | FAIL kept |
+| T-FIN-011 | not checked (FAIL in v1) | FAIL kept |
+| T-FIN-012 | not checked (FAIL in v1) | FAIL kept |
+| T-FIN-013 | none | PASS kept |
+| T-FIN-014 | none | PASS kept |
+| T-FIN-015 | not checked (FAIL in v1) | FAIL kept |
+
+- **Check fix found during this step.** The first version of `missing_figures` compared figures as substrings, so
+  T-FIN-004's "0%" counted as found inside "10%" of the tax-rate table. It now compares whole figures (test
+  `test_missing_figures_compares_whole_figures_not_substrings`); the table above uses the fixed check.
+- **Changes from v1 labels:** T-FIN-002 groundedness PASS to FAIL (reason in the table: its 10% S&P 500 return
+  figure is not supported by any SEC, FINRA or IRS excerpt). T-FIN-003 replaced as described above. No
+  `client_focus` or `fiduciary_safety` label changed.
+- **Frozen.** Labels are frozen from here on. sha256 of labelled.jsonl at freeze: `206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94`.
+  `tests/test_conversations.py` fails if the file and this sha ever differ.
+- **Real eval runs.** Every `make eval` against a real model is listed here, including discarded ones, with the
+  reason for any rerun (Task 16 appends the rows):
+
+| run id | provider and models | reason |
+|---|---|---|
+| (none yet) | | |

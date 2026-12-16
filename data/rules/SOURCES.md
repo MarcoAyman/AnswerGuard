@@ -13,6 +13,7 @@ is quoted in short excerpts with attribution; it remains FINRA's.
 | IRS-RP-2023-34-STDDED | IRS | Rev. Proc. 2023-34, section 3.15 (Internal Revenue Bulletin 2023-48) | 2026-12-16 | `265261fdb4dd` | https://www.irs.gov/irb/2023-48_IRB |
 | IRS-RP-2023-34-RATES | IRS | Rev. Proc. 2023-34, section 3.01 (Internal Revenue Bulletin 2023-48) | 2026-12-16 | `265261fdb4dd` | https://www.irs.gov/irb/2023-48_IRB |
 | IRS-TOPIC-409-HOLDING | IRS | IRS Topic No. 409, Capital gains and losses | 2026-12-16 | `22907ef2f8a1` | https://www.irs.gov/taxtopics/tc409 |
+| IRS-TOPIC-409-RATES | IRS | IRS Topic No. 409, Capital gains and losses | 2026-12-16 | `22907ef2f8a1` | https://www.irs.gov/taxtopics/tc409 |
 | IRS-PUB-550-WASH-SALE | IRS | IRS Publication 550, Wash Sales | 2026-12-16 | `ad3a5a5af1e5` | https://www.irs.gov/publications/p550 |
 | IRS-RMD-FAQ-AGE | IRS | IRS, Retirement plan and IRA required minimum distributions FAQs | 2026-12-16 | `1cbc1ef45025` | https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs |
 | IRS-RMD-FAQ-PENALTY | IRS | IRS, Retirement plan and IRA required minimum distributions FAQs | 2026-12-16 | `1cbc1ef45025` | https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs |

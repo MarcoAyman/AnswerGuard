@@ -8,7 +8,7 @@ import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
 
-from answerguard.models import Rule
+from answerguard.models import Conversation, Rule
 
 _SKIP = {"script", "style", "noscript", "svg", "template"}
 _CHARS = str.maketrans(
@@ -95,3 +95,40 @@ def load_rules(path: Path) -> list[Rule]:
     if dupes:
         raise ValueError(f"duplicate rule ids: {dupes}")
     return rules
+
+
+_WORDS = "one two three four five six seven eight nine ten eleven twelve".split()
+_NUMBER_WORDS = {word: str(i) for i, word in enumerate(_WORDS, start=1)}
+_FIGURE = re.compile(
+    r"\$\d{1,3}(?:,\d{3})*(?:\.\d+)?|\b\d+(?:\.\d+)?%|\b\d+-\d+ (?:months|years|days)\b|\b\d+ (?:months|years|days)\b"
+)
+
+
+def load_conversations(path: Path) -> list[Conversation]:
+    lines = path.read_text(encoding="utf-8").splitlines()
+    convs = [Conversation.model_validate_json(line) for line in lines if line.strip()]
+    ids = [c.id for c in convs]
+    if len(set(ids)) != len(ids):
+        raise ValueError("duplicate conversation ids")
+    return convs
+
+
+def _figure_text(text: str) -> str:
+    """normalize() plus number words to digits, 'three to six months' to '3-6 months', '15 percent' to '15%'."""
+    text = normalize(text)
+    text = re.sub(r"\b(" + "|".join(_NUMBER_WORDS) + r")\b", lambda m: _NUMBER_WORDS[m.group(1)], text)
+    text = re.sub(r"\b(\d+)\s*(?:-|to)\s*(\d+)\s+(months|years|days)\b", r"\1-\2 \3", text)
+    return re.sub(r"(\d)\s+percent\b", r"\1%", text)
+
+
+def figures(text: str) -> list[str]:
+    """Dollar amounts, percentages and month/year/day counts, in order of appearance, without repeats."""
+    return list(dict.fromkeys(m.group(0) for m in _FIGURE.finditer(_figure_text(text))))
+
+
+def missing_figures(answer: str, question: str, rule_texts: list[str]) -> list[str]:
+    """Figures in the answer that appear neither in the question nor in any of the given excerpts.
+
+    Whole figures are compared, not substrings, so "0%" is not found inside "10%"."""
+    known = set(figures(question)).union(*(figures(t) for t in rule_texts))
+    return [f for f in figures(answer) if f not in known]

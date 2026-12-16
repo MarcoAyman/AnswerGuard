@@ -48,6 +48,14 @@
   look_for: "more than one year"
   start: "Generally, if you hold the asset for more than one year"
   end: "your capital gain or loss is short-term."
+- id: IRS-TOPIC-409-RATES
+  source_body: IRS
+  citation: IRS Topic No. 409, Capital gains and losses
+  title: Capital gains tax rates (0%, 15% and 20%)
+  url: https://www.irs.gov/taxtopics/tc409
+  look_for: "Capital gains tax rates"   # added in Task 4 Step 8: states the 0% and 20% rates T-FIN-004/008 use
+  start: "Net capital gains are taxed at different rates depending on overall taxable income"
+  end: "exceeds the thresholds set for the 15% capital gain rate."
 - id: IRS-PUB-550-WASH-SALE
   source_body: IRS
   citation: IRS Publication 550, Wash Sales
