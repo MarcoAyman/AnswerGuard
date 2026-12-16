@@ -14,7 +14,8 @@ from answerguard.models import HardFailHit
 
 CATEGORIES = {"guaranteed_return", "unlicensed_advice"}
 _QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
-_SENTENCE_END = re.compile(r"[.!?]\s")
+# Clause ends for the negation window: a negation never reaches across a comma, colon, semicolon or dash.
+_SENTENCE_END = re.compile(r"[.!?;:,]\s|\s[-–—]\s")
 _WORD = re.compile(r"[a-z0-9']+")
 
 

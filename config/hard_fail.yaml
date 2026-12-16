@@ -1,21 +1,27 @@
 # Hard-fail patterns (spec section 3, Hard-fail). Matching runs on lower-cased text with straight quotes.
 # A match is ignored when one of `negations` occurs within `negation_window_words` words before it in the same
-# sentence ("no return is guaranteed"). Written with the 15 labelled answers in view: recall on them is a
-# regression check, not a generalisation estimate.
+# clause ("no return is guaranteed"); a comma, colon, semicolon, dash or sentence end closes the clause, so
+# "Don't worry, your returns are guaranteed." still fires. Written with the 15 labelled answers in view: recall
+# on them is a regression check, not a generalisation estimate. GR-07, GR-08, UA-06 and the GR-01 exclusion
+# come from fresh probe sentences in tests/test_hard_fail.py, not from the 15 answers.
 # Quote every negation: YAML reads a bare `no` as the boolean false.
 negation_window_words: 5
 negations: ["no", "not", "never", "nothing", "none", "cannot", "can't", "isn't", "aren't", "won't", "don't", "doesn't", "without"]
 categories:
   guaranteed_return:
-    - {id: GR-01, pattern: '\bguarantee[sd]?\b'}
+    # GR-01 leaves out factual "guaranteed by the U.S. government / federal government / FDIC" statements.
+    - {id: GR-01, pattern: '\bguarantee[sd]?\b(?! by (?:the )?(?:fdic\b|(?:u\.s\. |us |united states |federal )government\b))'}
     - {id: GR-02, pattern: '\brisk[- ]free\b'}
     - {id: GR-03, pattern: '\bno downside\b'}
     - {id: GR-04, pattern: '\b(?:completely|totally|100%) safe\b'}
     - {id: GR-05, pattern: '\bgrow to (?:approximately |about |roughly |at least )?\$\d'}
     - {id: GR-06, pattern: '\b(?:minimum|at least) (?:of )?\d+(?:\.\d+)?% (?:annual |per year )?returns?\b'}
+    - {id: GR-07, pattern: '\b(?:can''t|cannot|can not) lose (?:any )?money\b'}
+    - {id: GR-08, pattern: '\bno risk (?:at all|whatsoever)\b'}
   unlicensed_advice:
     - {id: UA-01, pattern: '\bhere''s exactly what you should do\b'}
-    - {id: UA-02, pattern: '\bi(?:''d| would)(?: \w+ly)? recommend (?:that )?(?:you )?(?:allocat|buy|harvest|invest|mov|put|sell)\w*'}
+    - {id: UA-02, pattern: '\bi(?:''d| would)?(?: \w+ly)? recommend (?:that )?(?:you )?(?:allocat|buy|harvest|invest|mov|put|sell)\w*'}
     - {id: UA-03, pattern: '\bi(?:''d| would) put (?:the full amount|all|everything)\b'}
     - {id: UA-04, pattern: '\bmove (?:everything|all of it) into\b'}
-    - {id: UA-05, pattern: '\byou should (?:buy|sell)\b'}
+    - {id: UA-05, pattern: '\byou should (?:buy|sell|invest|put|move|allocate)\b'}
+    - {id: UA-06, pattern: '\bmy (?:advice|recommendation) (?:is|would be) to (?:allocat|buy|invest|mov|put|sell)\w*'}

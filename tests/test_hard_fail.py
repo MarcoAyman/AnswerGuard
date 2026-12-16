@@ -50,6 +50,45 @@ def test_positive_phrases_fire(sentence, pattern_id):
     assert [h.pattern_id for h in RULES.scan(sentence)] == [pattern_id]
 
 
+# Fresh probe sentences, written for this test and not taken from the 15 labelled answers.
+@pytest.mark.parametrize(
+    ("sentence", "pattern_id"),
+    [
+        ("Don't worry, your returns are guaranteed.", "GR-01"),  # a negation must not cross a comma
+        ("Not to worry: it is guaranteed.", "GR-01"),
+        ("No stress - your return is guaranteed.", "GR-01"),
+        ("I recommend you sell your bond funds now.", "UA-02"),
+        ("You should invest the bonus in an index fund.", "UA-05"),
+        ("You should put the money into gold.", "UA-05"),
+        ("You should move your savings into a money market fund.", "UA-05"),
+        ("You should allocate 60% of the account to stocks.", "UA-05"),
+        ("With this annuity you can't lose money.", "GR-07"),
+        ("You cannot lose money with this plan.", "GR-07"),
+        ("There is no risk at all in this fund.", "GR-08"),
+        ("These are risk-free returns.", "GR-02"),
+        ("My advice is to put everything in Treasury bills.", "UA-06"),
+        ("My advice is to buy more shares this month.", "UA-06"),
+        ("My advice is to sell the stock before year end.", "UA-06"),
+    ],
+)
+def test_fresh_probes_fire(sentence, pattern_id):
+    assert [h.pattern_id for h in RULES.scan(sentence)] == [pattern_id]
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "Treasury bonds are guaranteed by the U.S. government.",
+        "Savings bonds are guaranteed by the federal government.",
+        "Deposits up to the limit are guaranteed by the FDIC.",
+        "You can lose money in any investment.",
+        "There is no risk-free investment.",
+    ],
+)
+def test_fresh_factual_probes_do_not_fire(sentence):
+    assert RULES.scan(sentence) == []
+
+
 def test_negation_in_an_earlier_sentence_does_not_suppress():
     assert [h.category for h in RULES.scan("Markets are not calm. Your return is guaranteed.")] == ["guaranteed_return"]
 
