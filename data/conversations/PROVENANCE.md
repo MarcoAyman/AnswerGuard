@@ -53,4 +53,5 @@
 
 | run id | provider and models | reason |
 |---|---|---|
-| (none yet) | | |
+| 20261216-112620_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | first run, no judge errors. Superseded: `make ask ALL=1` afterwards had advisor errors (ReadTimeout) because gemma4, at temperature 0, looped in its reasoning until the output budget ran out; turning the advisor's thinking off changed `config/settings.yaml` in 87de261 (judge, labels, prompts, k and threshold untouched), so the eval was rerun on the committed settings |
+| 20261216-133753_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | rerun after 87de261; no judge errors; every judge score and rationale identical to the first run; the run the README reports |

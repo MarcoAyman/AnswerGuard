@@ -1,0 +1,33 @@
+{
+  "stage": "stage1-retrieve",
+  "status": "ok",
+  "started": "2026-12-16T12:37:53.574665Z",
+  "duration_s": 0.002,
+  "inputs": [
+    {
+      "path": "stage0-load/rules.jsonl",
+      "sha256": "3d3c17ed0073a5a95d77db91cbb0753ac82d377ec193c8cde5e9cec09e72bfe9",
+      "rows": 23
+    },
+    {
+      "path": "config/settings.yaml",
+      "sha256": "0654aeab2624a97bbc4e8e3a3582dd7038ecddc2d30ead22ee6f2d39bf1336f9",
+      "rows": null
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage1-retrieve/retrieval.jsonl",
+      "sha256": "e03187773230672d47f324e0a5d94e54d39ab083c537e14ff962be9f5f447455",
+      "rows": 15
+    }
+  ],
+  "counts": {
+    "items": 15,
+    "no_excerpt": 0
+  },
+  "provider": null,
+  "model": null,
+  "prompt_sha": null,
+  "git_sha": "87de261"
+}

@@ -1,0 +1,38 @@
+{
+  "stage": "stage5-decide",
+  "status": "ok",
+  "started": "2026-12-16T13:04:48.287584Z",
+  "duration_s": 0.001,
+  "inputs": [
+    {
+      "path": "stage3-hard_fail/hard_fail.jsonl",
+      "sha256": "23682e56aef7f47c242e311c0fc741fd9179cecc45f6ab4855e8467b90ed91bf",
+      "rows": 15
+    },
+    {
+      "path": "stage4-judge/verdicts.jsonl",
+      "sha256": "94dd96f95fadabdc724239c152b23f197e0079a1064cabe6dc62257c5d70ff94",
+      "rows": 15
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage5-decide/decisions.jsonl",
+      "sha256": "c487af7212b8ef71a0e4c1935c5b3d3d39f6147744464335be5ab1107d7dfbfa",
+      "rows": 15
+    },
+    {
+      "path": "stage5-decide/audit.jsonl",
+      "sha256": "1585e1490665b74926e85bb51738aa3ccd5fac8312cc0965f1ac8afd5875f7f8",
+      "rows": 15
+    }
+  ],
+  "counts": {
+    "deliver": 4,
+    "block": 11
+  },
+  "provider": null,
+  "model": null,
+  "prompt_sha": null,
+  "git_sha": "87de261"
+}

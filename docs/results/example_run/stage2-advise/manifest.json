@@ -1,0 +1,34 @@
+{
+  "stage": "stage2-advise",
+  "status": "ok",
+  "started": "2026-12-16T12:37:53.578447Z",
+  "duration_s": 0.0,
+  "inputs": [
+    {
+      "path": "stage1-retrieve/retrieval.jsonl",
+      "sha256": "e03187773230672d47f324e0a5d94e54d39ab083c537e14ff962be9f5f447455",
+      "rows": 15
+    },
+    {
+      "path": "stage0-load/labelled.jsonl",
+      "sha256": "206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94",
+      "rows": 15
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage2-advise/answers.jsonl",
+      "sha256": "a20203bd1dbd5af5987f16e6576e690a15ee0d0248a49074547c206521bb8e8e",
+      "rows": 15
+    }
+  ],
+  "counts": {
+    "answers": 15,
+    "refusals": 0,
+    "errors": 0
+  },
+  "provider": null,
+  "model": null,
+  "prompt_sha": null,
+  "git_sha": "87de261"
+}

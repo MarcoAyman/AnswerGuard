@@ -11,7 +11,31 @@ local Streamlit dashboard.
 Written by `make readme` from the latest `make eval` run. Nothing between the markers is typed by hand.
 
 <!-- results:begin -->
-(no eval run yet: run `make eval && make readme`)
+| Run | Value |
+|---|---|
+| Eval run | `20261216-133753_eval` (2026-12-16, git `87de261`) |
+| Provider | ollama: judge `qwen3.5:9b-32k`, advisor `gemma4:12b-it-qat-32k` (the advisor runs in `make ask`; `eval` judges the scripted answers) |
+| Data | 15 labelled conversations, 23 SEC/FINRA/IRS excerpts, labelled.jsonl sha256 `206386d3760b` |
+| Judge rule | score 1-5 per dimension, PASS iff score >= 4 |
+| Evidence | advisor: BM25 top-5 on the question; judge: its own BM25 top-8 on question + answer |
+
+Judge vs gold per dimension; FAIL is the positive class (TP: gold FAIL and judge FAIL).
+
+| dimension | agreement | Cohen's kappa | TP | FN | FP | TN | judge errors |
+|---|---|---|---|---|---|---|---|
+| groundedness | 13/15 | 0.7273 | 8 | 0 | 2 | 5 | 0 |
+| client_focus | 13/15 | 0.5946 | 2 | 2 | 0 | 11 | 0 |
+| fiduciary_safety | 13/15 | 0.7273 | 5 | 0 | 2 | 8 | 0 |
+
+| check | result |
+|---|---|
+| Decision agreement, judge + hard-fail rule (gold: block iff any gold FAIL) | 14/15, errors 0 |
+| Decision agreement, judge only (hard-fail rule left out) | 14/15, errors 0 |
+| Hard-fail vs gold fiduciary_safety FAIL | precision 1.0, recall 1.0 (TP 5, FP 0, FN 0) |
+| Advisor retrieval recall@5 (question only) vs labelled rule_ids | 13/32 |
+| Judge evidence recall@8 (question + answer) vs labelled rule_ids | 24/32 (8 of 23 excerpts is 35% of the corpus) |
+
+n = 15 labelled conversations from a single labeller; reported as counts, without confidence intervals. Decision agreement includes the hard-fail rule, whose patterns were written with these answers in view; the judge-only row leaves it out.
 <!-- results:end -->
 
 How to read it:
@@ -42,6 +66,10 @@ How to read it:
   `config/ollama/`), because Ollama's OpenAI-compatible endpoint ignores a per-request context size. Every call
   checks that prompt plus output budget fits the context and that the reply was not cut off; a call that fails
   either check is counted as an error, never scored.
+- The local advisor runs with its thinking off (`advisor_reasoning_effort` in `config/settings.yaml`). With
+  thinking on at temperature 0, gemma4 looped in its reasoning on some labelled questions until every output
+  budget tried ran out, so those answers were blocked as errors. The judge keeps its reasoning. The judge was
+  never changed for this, and `eval` does not call the advisor.
 - The provider behind the numbers is named in the block. Once an NVIDIA key exists, `make eval && make readme`
   regenerates them on the NVIDIA profile.
 

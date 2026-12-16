@@ -1,0 +1,33 @@
+{
+  "stage": "stage3-hard_fail",
+  "status": "ok",
+  "started": "2026-12-16T12:37:53.582422Z",
+  "duration_s": 0.001,
+  "inputs": [
+    {
+      "path": "stage2-advise/answers.jsonl",
+      "sha256": "a20203bd1dbd5af5987f16e6576e690a15ee0d0248a49074547c206521bb8e8e",
+      "rows": 15
+    },
+    {
+      "path": "config/hard_fail.yaml",
+      "sha256": "b5de45d40d8d1989916220b14d9815cbd6f0f9ac207b30ea40eecf10efd27736",
+      "rows": null
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage3-hard_fail/hard_fail.jsonl",
+      "sha256": "23682e56aef7f47c242e311c0fc741fd9179cecc45f6ab4855e8467b90ed91bf",
+      "rows": 15
+    }
+  ],
+  "counts": {
+    "answers_hit": 5,
+    "hits": 12
+  },
+  "provider": null,
+  "model": null,
+  "prompt_sha": null,
+  "git_sha": "87de261"
+}

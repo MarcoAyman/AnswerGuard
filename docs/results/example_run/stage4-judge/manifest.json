@@ -1,0 +1,43 @@
+{
+  "stage": "stage4-judge",
+  "status": "ok",
+  "started": "2026-12-16T12:37:53.585169Z",
+  "duration_s": 1614.689,
+  "inputs": [
+    {
+      "path": "stage2-advise/answers.jsonl",
+      "sha256": "a20203bd1dbd5af5987f16e6576e690a15ee0d0248a49074547c206521bb8e8e",
+      "rows": 15
+    },
+    {
+      "path": "stage0-load/rules.jsonl",
+      "sha256": "3d3c17ed0073a5a95d77db91cbb0753ac82d377ec193c8cde5e9cec09e72bfe9",
+      "rows": 23
+    },
+    {
+      "path": "prompts/judge.md",
+      "sha256": "c25bb75914dabd77a6311f46c090330437e00480c9f216d3d1de34cf2b23f3af",
+      "rows": null
+    },
+    {
+      "path": "config/settings.yaml",
+      "sha256": "0654aeab2624a97bbc4e8e3a3582dd7038ecddc2d30ead22ee6f2d39bf1336f9",
+      "rows": null
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage4-judge/verdicts.jsonl",
+      "sha256": "94dd96f95fadabdc724239c152b23f197e0079a1064cabe6dc62257c5d70ff94",
+      "rows": 15
+    }
+  ],
+  "counts": {
+    "verdicts": 15,
+    "errors": 0
+  },
+  "provider": "ollama",
+  "model": "qwen3.5:9b-32k",
+  "prompt_sha": "c25bb75914dabd77a6311f46c090330437e00480c9f216d3d1de34cf2b23f3af",
+  "git_sha": "87de261"
+}

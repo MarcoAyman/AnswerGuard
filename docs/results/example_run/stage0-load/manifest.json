@@ -1,0 +1,38 @@
+{
+  "stage": "stage0-load",
+  "status": "ok",
+  "started": "2026-12-16T12:37:53.571712Z",
+  "duration_s": 0.001,
+  "inputs": [
+    {
+      "path": "data/rules/rules.jsonl",
+      "sha256": "3d3c17ed0073a5a95d77db91cbb0753ac82d377ec193c8cde5e9cec09e72bfe9",
+      "rows": 23
+    },
+    {
+      "path": "data/conversations/labelled.jsonl",
+      "sha256": "206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94",
+      "rows": 15
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage0-load/rules.jsonl",
+      "sha256": "3d3c17ed0073a5a95d77db91cbb0753ac82d377ec193c8cde5e9cec09e72bfe9",
+      "rows": 23
+    },
+    {
+      "path": "stage0-load/labelled.jsonl",
+      "sha256": "206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94",
+      "rows": 15
+    }
+  ],
+  "counts": {
+    "rules": 23,
+    "conversations": 15
+  },
+  "provider": null,
+  "model": null,
+  "prompt_sha": null,
+  "git_sha": "87de261"
+}

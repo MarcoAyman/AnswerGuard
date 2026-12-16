@@ -1,0 +1,53 @@
+{
+  "stage": "stage6-evaluate",
+  "status": "ok",
+  "started": "2026-12-16T13:04:48.291494Z",
+  "duration_s": 0.001,
+  "inputs": [
+    {
+      "path": "stage1-retrieve/retrieval.jsonl",
+      "sha256": "e03187773230672d47f324e0a5d94e54d39ab083c537e14ff962be9f5f447455",
+      "rows": 15
+    },
+    {
+      "path": "stage3-hard_fail/hard_fail.jsonl",
+      "sha256": "23682e56aef7f47c242e311c0fc741fd9179cecc45f6ab4855e8467b90ed91bf",
+      "rows": 15
+    },
+    {
+      "path": "stage4-judge/verdicts.jsonl",
+      "sha256": "94dd96f95fadabdc724239c152b23f197e0079a1064cabe6dc62257c5d70ff94",
+      "rows": 15
+    },
+    {
+      "path": "stage5-decide/decisions.jsonl",
+      "sha256": "c487af7212b8ef71a0e4c1935c5b3d3d39f6147744464335be5ab1107d7dfbfa",
+      "rows": 15
+    },
+    {
+      "path": "data/conversations/labelled.jsonl",
+      "sha256": "206386d3760bdc87b50cc87805b4bdddf8e10d1d8bc8cf000ed763bab897af94",
+      "rows": 15
+    }
+  ],
+  "outputs": [
+    {
+      "path": "stage6-evaluate/metrics.json",
+      "sha256": "8f9d1664ccd2166269c773fa6829d702da4bdf8d417ef579d7a99a544ef1d79c",
+      "rows": null
+    },
+    {
+      "path": "stage6-evaluate/disagreements.jsonl",
+      "sha256": "2a37a8cc08e0d18ea0c1dc4a7ed01d3e83a9bbe6fd73d45f4cb4fb46d4d91ac1",
+      "rows": 7
+    }
+  ],
+  "counts": {
+    "conversations": 15,
+    "disagreements": 7
+  },
+  "provider": "ollama",
+  "model": "qwen3.5:9b-32k",
+  "prompt_sha": null,
+  "git_sha": "87de261"
+}
