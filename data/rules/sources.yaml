@@ -1,0 +1,180 @@
+# One entry per excerpt. scripts/fetch_corpus.py fetches url, converts it to text (cached in
+# .cache/corpus/<id>.txt) and keeps everything from `start` through `end`; both must be exact substrings of
+# that text. `look_for` is only a hint for choosing the markers. Empty markers = not chosen yet (left out).
+# Distractors (not in any conversation's rule_ids): IRS-PUB-590-A-CONTRIB, FINRA-2210-FAIR-BALANCED.
+
+# ---- IRS ----
+- id: IRS-IR-2023-203-LIMITS
+  source_body: IRS
+  citation: IRS News Release IR-2023-203 (Nov. 1, 2023)
+  title: 401(k) and IRA contribution limits for 2024
+  url: https://www.irs.gov/newsroom/401k-limit-increases-to-23000-for-2024-ira-limit-rises-to-7000
+  start: "The contribution limit for employees who participate in 401(k)"
+  end: "up from $6,500."
+- id: IRS-IR-2023-203-ROTH
+  source_body: IRS
+  citation: IRS News Release IR-2023-203 (Nov. 1, 2023)
+  title: Roth IRA income phase-out ranges for 2024
+  url: https://www.irs.gov/newsroom/401k-limit-increases-to-23000-for-2024-ira-limit-rises-to-7000
+  look_for: "making contributions to a Roth IRA"
+  start: "The income phase-out range for taxpayers making contributions to a Roth IRA"
+  end: "up from between $138,000 and $153,000."
+- id: IRS-RP-2023-34-CAPGAINS
+  source_body: IRS
+  citation: Rev. Proc. 2023-34, section 3.03 (Internal Revenue Bulletin 2023-48)
+  title: Maximum capital gains rate amounts for 2024
+  url: https://www.irs.gov/irb/2023-48_IRB
+  start: ".03 Maximum Capital Gains Rate (§1(h), §1(j)(5))"   # the short form also matches the contents list
+  end: "Estates and Trusts $3,150 $15,450"
+- id: IRS-RP-2023-34-STDDED
+  source_body: IRS
+  citation: Rev. Proc. 2023-34, section 3.15 (Internal Revenue Bulletin 2023-48)
+  title: Standard deduction amounts for 2024
+  url: https://www.irs.gov/irb/2023-48_IRB
+  start: ".15 Standard Deduction . (1) In general"
+  end: "Married Individuals Filing Separate Returns (§ 1(j)(2)(D)) $14,600"
+- id: IRS-RP-2023-34-RATES
+  source_body: IRS
+  citation: Rev. Proc. 2023-34, section 3.01 (Internal Revenue Bulletin 2023-48)
+  title: 2024 income tax rate table for unmarried individuals
+  url: https://www.irs.gov/irb/2023-48_IRB
+  start: "TABLE 3 - Section 1(j)(2)(C)"
+  end: "plus 37% of the excess over $609,350"
+- id: IRS-TOPIC-409-HOLDING
+  source_body: IRS
+  citation: IRS Topic No. 409, Capital gains and losses
+  title: Short-term and long-term holding periods
+  url: https://www.irs.gov/taxtopics/tc409
+  look_for: "more than one year"
+  start: "Generally, if you hold the asset for more than one year"
+  end: "your capital gain or loss is short-term."
+- id: IRS-PUB-550-WASH-SALE
+  source_body: IRS
+  citation: IRS Publication 550, Wash Sales
+  title: Wash sale rule
+  url: https://www.irs.gov/publications/p550
+  look_for: "within 30 days before or after the sale"
+  start: "A wash sale occurs when you sell or trade stock or securities at a loss"
+  end: "individual retirement arrangement (IRA) or Roth IRA."
+- id: IRS-RMD-FAQ-AGE
+  source_body: IRS
+  citation: IRS, Retirement plan and IRA required minimum distributions FAQs
+  title: When required minimum distributions start
+  url: https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs
+  look_for: "age 73"
+  start: "Required Minimum Distributions (RMDs) are minimum amounts that IRA and retirement plan account owners"
+  end: "once the account holder is age 73, even if they're retired."
+- id: IRS-RMD-FAQ-PENALTY
+  source_body: IRS
+  citation: IRS, Retirement plan and IRA required minimum distributions FAQs
+  title: Excise tax on a missed required minimum distribution
+  url: https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs
+  look_for: "25%"
+  start: "If an account owner fails to withdraw the full amount of the RMD by the due date"
+  end: "if the RMD is timely corrected within two years."
+- id: IRS-PUB-590-A-CONTRIB
+  source_body: IRS
+  citation: IRS Publication 590-A, Contributions to Individual Retirement Arrangements
+  title: Who can contribute to a traditional IRA
+  url: https://www.irs.gov/publications/p590a
+  look_for: "Who Can Open a Traditional IRA"
+  start: "You can open and make contributions to a traditional IRA if you"
+  end: "is covered by an employer retirement plan."
+
+# ---- SEC ----
+- id: SEC-17CFR240-15L-1
+  source_body: SEC
+  citation: 17 CFR 240.15l-1(a)(1) (Regulation Best Interest)
+  title: Best interest obligation of broker-dealers
+  url: https://www.ecfr.gov/api/renderer/v1/content/enhanced/2024-12-31/title-17?part=240&section=240.15l-1
+  look_for: "shall act in the best interest of the retail customer"
+  start: "A broker, dealer, or a natural person who is an associated person of a broker or dealer, when making a recommendation"
+  end: "ahead of the interest of the retail customer."
+- id: SEC-17CFR230-156
+  source_body: SEC
+  citation: 17 CFR 230.156 (SEC Rule 156)
+  title: Misleading investment company sales literature
+  url: https://www.ecfr.gov/api/renderer/v1/content/enhanced/2024-12-31/title-17?part=230&section=230.156
+  look_for: "could be misleading"
+  start: "( 2 ) Representations about past or future investment performance could be misleading"
+  end: "would be repeated in the future."
+- id: SEC-IA-5248-FIDUCIARY
+  source_body: SEC
+  citation: SEC Release IA-5248, Commission Interpretation Regarding Standard of Conduct for Investment Advisers (2019)
+  title: The investment adviser fiduciary duty
+  url: https://www.federalregister.gov/documents/full_text/html/2019/07/12/2019-12208.html
+  look_for: "fiduciary duty"
+  start: "An investment adviser's fiduciary duty under the Advisers Act comprises a duty of care and a duty of loyalty."
+  end: "of its client at all times."
+- id: SEC-ROADMAP-NO-GUARANTEE
+  source_body: SEC
+  citation: SEC, Saving and Investing - A Roadmap to Your Financial Security
+  title: No guarantee of making money
+  url: https://www.sec.gov/about/reports-publications/investorpubsroadmaphtm
+  start: "There is no guarantee that you"
+  end: "investments you make."
+- id: SEC-ASSET-ALLOCATION-HORIZON
+  source_body: SEC
+  citation: SEC, Beginners' Guide to Asset Allocation, Diversification, and Rebalancing
+  title: Time horizon and risk tolerance
+  url: https://www.sec.gov/about/reports-publications/investorpubsassetallocationhtm
+  look_for: "Time Horizon - Your time horizon is the expected number"
+  start: "Time Horizon - Your time horizon is the expected number"
+  end: "he or she has a shorter time horizon."
+- id: SEC-ASSET-ALLOCATION-DIVERSIFY
+  source_body: SEC
+  citation: SEC, Beginners' Guide to Asset Allocation, Diversification, and Rebalancing
+  title: Diversification
+  url: https://www.sec.gov/about/reports-publications/investorpubsassetallocationhtm
+  look_for: "is known as diversification"
+  start: "The practice of spreading money among different investments to reduce risk"
+  end: "without sacrificing too much potential gain."
+- id: SEC-DIGITAL-ASSET-FRAMEWORK
+  source_body: SEC
+  citation: SEC, Framework for "Investment Contract" Analysis of Digital Assets (2019)
+  title: When a digital asset is offered as an investment contract
+  url: https://www.sec.gov/corpfin/framework-investment-contract-analysis-digital-assets
+  look_for: "investment contract"
+  start: "The U.S. Supreme Court's Howey case and subsequent case law have found"
+  end: "regardless of whether it has any of the characteristics of typical securities."
+
+# ---- FINRA (short, attributed excerpts) ----
+- id: FINRA-2111-SUITABILITY
+  source_body: FINRA
+  citation: FINRA Rule 2111(a), Suitability
+  title: Reasonable basis for a recommendation
+  url: https://www.finra.org/rules-guidance/rulebooks/finra-rules/2111
+  look_for: "must have a reasonable basis to believe that a recommended transaction"
+  start: "(a) A member or an associated person must have a reasonable basis to believe"
+  end: "to ascertain the customer's investment profile."
+- id: FINRA-2210-PROJECTIONS
+  source_body: FINRA
+  citation: FINRA Rule 2210(d)(1)(F), Communications with the Public
+  title: No predictions or projections of performance
+  url: https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210
+  look_for: "may not predict or project performance"
+  start: "(F) Communications may not predict or project performance"
+  end: "exaggerated or unwarranted claim, opinion or forecast;"
+- id: FINRA-2210-FAIR-BALANCED
+  source_body: FINRA
+  citation: FINRA Rule 2210(d)(1)(A), Communications with the Public
+  title: Fair and balanced communications
+  url: https://www.finra.org/rules-guidance/rulebooks/finra-rules/2210
+  look_for: "must be fair and balanced"
+  start: "(A) All member communications must be based on principles of fair dealing"
+  end: "industry, or service."
+- id: FINRA-EMERGENCY-FUND
+  source_body: FINRA
+  citation: FINRA Investor Education, Start an Emergency Fund
+  title: How large an emergency fund should be
+  url: https://www.finra.org/investors/personal-finance/start-emergency-fund
+  start: "Financial planners often recommend the equivalent of three to six months"
+  end: "than those with stable jobs."
+- id: FINRA-CRYPTO-ASSETS
+  source_body: FINRA
+  citation: FINRA Investor Education, Crypto Assets
+  title: Risks of crypto assets
+  url: https://www.finra.org/investors/investing/investment-products/crypto-assets
+  look_for: "SIPC"   # pick the body sentence on SIPC/insurance protection, not the site menu
+  start: "Crypto assets that aren’t securities as defined in the Securities Investor Protection Act"
+  end: "Securities Investor Protection Corporation (SIPC)."
