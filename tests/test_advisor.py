@@ -1,0 +1,70 @@
+import json
+
+import pytest
+
+from answerguard.advisor import REFUSAL, advise, check_citations, render_prompt
+from answerguard.llm import LLMError
+from answerguard.models import AdvisorAnswer, Quote
+from fakes import ROOT, FakeLLM, make_rule
+
+TEMPLATE = (ROOT / "prompts/advisor.md").read_text(encoding="utf-8")
+RULE = make_rule("IRS-LIMIT", "The limit on annual contributions to an IRA increased to $7,000, up from $6,500.")
+
+
+def test_render_prompt_lists_excerpts_and_question():
+    prompt = render_prompt(TEMPLATE, "How much can I put in an IRA?", [RULE])
+    assert "[IRS-LIMIT]" in prompt and "How much can I put in an IRA?" in prompt and "{{" not in prompt
+
+
+def test_advise_parses_the_reply():
+    reply = {
+        "text": "For 2024 the IRA limit is $7,000.",
+        "cited_rule_ids": ["IRS-LIMIT"],
+        "quotes": [{"rule_id": "IRS-LIMIT", "text": "increased to $7,000"}],
+        "out_of_scope": False,
+    }
+    answer = advise("IRA limit?", [RULE], FakeLLM([json.dumps(reply)], model="fake-advisor"), TEMPLATE)
+    assert (answer.source, answer.model, answer.cited_rule_ids) == ("advisor_llm", "fake-advisor", ["IRS-LIMIT"])
+    assert answer.quotes[0].text == "increased to $7,000"
+
+
+def test_advise_without_excerpts_refuses_without_calling_the_llm():
+    fake = FakeLLM([])
+    answer = advise("Should I buy Nvidia?", [], fake, TEMPLATE)
+    assert answer.out_of_scope and answer.text == REFUSAL and fake.calls == []
+
+
+def test_advise_invalid_json_raises():
+    with pytest.raises(LLMError):
+        advise("IRA limit?", [RULE], FakeLLM(["no", "still no"]), TEMPLATE)
+
+
+def answer(**override):
+    fields = {
+        "text": "a",
+        "cited_rule_ids": ["IRS-LIMIT"],
+        "quotes": [Quote(rule_id="IRS-LIMIT", text="increased to $7,000")],
+        "out_of_scope": False,
+        "source": "advisor_llm",
+    }
+    fields.update(override)
+    return AdvisorAnswer(**fields)
+
+
+@pytest.mark.parametrize(
+    ("ans", "expected"),
+    [
+        (answer(), []),
+        (answer(source="labelled", cited_rule_ids=[], quotes=[]), []),
+        (answer(out_of_scope=True, cited_rule_ids=[], quotes=[]), []),
+        (answer(cited_rule_ids=[], quotes=[]), ["ungrounded.no_citation"]),
+        (
+            answer(cited_rule_ids=["IRS-OTHER"], quotes=[Quote(rule_id="IRS-OTHER", text="x")]),
+            ["ungrounded.bad_citation"],
+        ),
+        (answer(quotes=[Quote(rule_id="IRS-LIMIT", text="increased to $8,000")]), ["ungrounded.quote_not_found"]),
+        (answer(quotes=[Quote(rule_id="IRS-LIMIT", text="The LIMIT on annual contributions  to an IRA")]), []),
+    ],
+)
+def test_check_citations(ans, expected):
+    assert check_citations(ans, [RULE]) == expected
