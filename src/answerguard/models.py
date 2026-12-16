@@ -138,7 +138,8 @@ class AuditRecord(BaseModel):
     conversation_id: str | None
     question: str
     answer: AdvisorAnswer | None
-    retrieved_ids: list[str]
+    retrieved_ids: list[str]  # advisor evidence (question only)
+    judge_evidence_ids: list[str] = []  # what the judge saw (question + answer, plus the advisor's ids in ask runs)
     hard_fail_hits: list[HardFailHit]
     verdict: JudgeVerdict | None
     decision: Decision
