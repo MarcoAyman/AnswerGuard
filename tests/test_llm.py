@@ -49,6 +49,18 @@ def test_429_is_retried_honouring_retry_after():
     assert len(calls) == 2 and sleeps == [2.0]
 
 
+@pytest.mark.parametrize("value", ["-5", "nan", "inf", "soon"])
+def test_unusable_retry_after_falls_back_to_backoff(value):
+    sleeps = []
+
+    def handler(req, n):
+        return httpx.Response(429, headers={"Retry-After": value}) if n == 1 else httpx.Response(200, json=OK)
+
+    client, _ = make_client(handler, sleeps)
+    assert client.chat(HI) == "hello"
+    assert sleeps == [2.0]
+
+
 def test_5xx_is_retried_then_raises():
     sleeps = []
     client, calls = make_client(lambda req, n: httpx.Response(503), sleeps)

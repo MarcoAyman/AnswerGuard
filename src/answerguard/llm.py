@@ -7,6 +7,7 @@ an error message."""
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -43,10 +44,12 @@ class ChatModel(Protocol):
 
 
 def _retry_after(resp: httpx.Response) -> float | None:
+    """Seconds from a Retry-After header, capped at 60; None (use the backoff) if missing, negative or not finite."""
     try:
-        return min(float(resp.headers.get("Retry-After", "")), 60.0)
+        value = float(resp.headers.get("Retry-After", ""))
     except ValueError:
         return None
+    return min(value, 60.0) if math.isfinite(value) and value >= 0 else None
 
 
 @dataclass
