@@ -1,4 +1,4 @@
-"""Command line: python -m answerguard {eval,ask}. The Makefile targets wrap these."""
+"""Command line: python -m answerguard {eval,ask,readme}. The Makefile targets wrap these."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 from answerguard.llm import pick_provider
 from answerguard.manifest import read_jsonl, stage_dir_name
 from answerguard.models import load_settings
+from answerguard.results import write_results
 from answerguard.runner import Paths, run
 
 
@@ -44,9 +45,14 @@ def main(argv: list[str] | None = None) -> int:
     which = ask_p.add_mutually_exclusive_group(required=True)
     which.add_argument("--question", help="one client question")
     which.add_argument("--all", dest="all_questions", action="store_true", help="every labelled question")
+    sub.add_parser("readme", help="latest eval run -> docs/results/ and the README block")
     args = parser.parse_args(argv)
 
     paths = Paths.at(Path.cwd())
+    if args.cmd == "readme":
+        run_dir = write_results(paths.root, paths.runs)
+        print(f"README block, docs/results/latest.json and docs/results/example_run/ written from {run_dir.name}")
+        return 0
     question = getattr(args, "question", None)
     if args.cmd == "ask" and question is not None and not question.strip():
         parser.error("--question is empty")
