@@ -1,7 +1,7 @@
 {
   "stage": "stage0-load",
   "status": "ok",
-  "started": "2026-12-16T12:37:53.571712Z",
+  "started": "2026-12-17T11:41:51.167924Z",
   "duration_s": 0.001,
   "inputs": [
     {
@@ -34,5 +34,5 @@
   "provider": null,
   "model": null,
   "prompt_sha": null,
-  "git_sha": "87de261"
+  "git_sha": "2591f3e"
 }

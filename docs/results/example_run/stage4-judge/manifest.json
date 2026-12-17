@@ -1,8 +1,8 @@
 {
   "stage": "stage4-judge",
   "status": "ok",
-  "started": "2026-12-16T12:37:53.585169Z",
-  "duration_s": 1614.689,
+  "started": "2026-12-17T11:41:51.185042Z",
+  "duration_s": 1530.957,
   "inputs": [
     {
       "path": "stage2-advise/answers.jsonl",
@@ -15,8 +15,13 @@
       "rows": 23
     },
     {
-      "path": "prompts/judge.md",
-      "sha256": "c25bb75914dabd77a6311f46c090330437e00480c9f216d3d1de34cf2b23f3af",
+      "path": "prompts/judge.system.md",
+      "sha256": "3c68a5c3d8b985cae6957eb636fc683fd8dc14e1d5d8a56664e3e603efa4fc04",
+      "rows": null
+    },
+    {
+      "path": "prompts/judge.user.md",
+      "sha256": "fd2c08a040e9f09c1faaadca669107469899ee7e7274501abee72cd3d1fb4252",
       "rows": null
     },
     {
@@ -28,7 +33,12 @@
   "outputs": [
     {
       "path": "stage4-judge/verdicts.jsonl",
-      "sha256": "94dd96f95fadabdc724239c152b23f197e0079a1064cabe6dc62257c5d70ff94",
+      "sha256": "82b6f411f93e5f29d1e4f47827bc7063c3a3d98b599751a6519318e04fd650d1",
+      "rows": 15
+    },
+    {
+      "path": "stage4-judge/requests.jsonl",
+      "sha256": "66500cbbfcd95cd35b613664f4da999d7c8f66e3b71d6ef333588b34486b991e",
       "rows": 15
     }
   ],
@@ -38,6 +48,6 @@
   },
   "provider": "ollama",
   "model": "qwen3.5:9b-32k",
-  "prompt_sha": "c25bb75914dabd77a6311f46c090330437e00480c9f216d3d1de34cf2b23f3af",
-  "git_sha": "87de261"
+  "prompt_sha": "5f78ad1a7b756f67a7eacbad4e046ac0ba257650069f9780c68acb9d3b355393",
+  "git_sha": "2591f3e"
 }

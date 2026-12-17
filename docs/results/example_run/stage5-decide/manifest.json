@@ -1,8 +1,8 @@
 {
   "stage": "stage5-decide",
   "status": "ok",
-  "started": "2026-12-16T13:04:48.287584Z",
-  "duration_s": 0.001,
+  "started": "2026-12-17T12:07:22.145202Z",
+  "duration_s": 0.006,
   "inputs": [
     {
       "path": "stage3-hard_fail/hard_fail.jsonl",
@@ -11,19 +11,19 @@
     },
     {
       "path": "stage4-judge/verdicts.jsonl",
-      "sha256": "94dd96f95fadabdc724239c152b23f197e0079a1064cabe6dc62257c5d70ff94",
+      "sha256": "82b6f411f93e5f29d1e4f47827bc7063c3a3d98b599751a6519318e04fd650d1",
       "rows": 15
     }
   ],
   "outputs": [
     {
       "path": "stage5-decide/decisions.jsonl",
-      "sha256": "c487af7212b8ef71a0e4c1935c5b3d3d39f6147744464335be5ab1107d7dfbfa",
+      "sha256": "7a1c509aa479e4cc3d647a1227350570bfcd353122d95a7c19e9555c50396230",
       "rows": 15
     },
     {
       "path": "stage5-decide/audit.jsonl",
-      "sha256": "1585e1490665b74926e85bb51738aa3ccd5fac8312cc0965f1ac8afd5875f7f8",
+      "sha256": "92c1c7354a05b6b20b83aea47855f83fd1b80818ff88b652e631f5317c181df0",
       "rows": 15
     }
   ],
@@ -34,5 +34,5 @@
   "provider": null,
   "model": null,
   "prompt_sha": null,
-  "git_sha": "87de261"
+  "git_sha": "2591f3e"
 }

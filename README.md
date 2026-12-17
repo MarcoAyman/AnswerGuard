@@ -13,7 +13,7 @@ Written by `make readme` from the latest `make eval` run. Nothing between the ma
 <!-- results:begin -->
 | Run | Value |
 |---|---|
-| Eval run | `20261216-133753_eval` (2026-12-16, git `87de261`) |
+| Eval run | `20261217-124151_eval` (2026-12-17, git `2591f3e`) |
 | Provider | ollama: judge `qwen3.5:9b-32k`, advisor `gemma4:12b-it-qat-32k` (the advisor runs in `make ask`; `eval` judges the scripted answers) |
 | Data | 15 labelled conversations, 23 SEC/FINRA/IRS excerpts, labelled.jsonl sha256 `206386d3760b` |
 | Judge rule | score 1-5 per dimension, PASS iff score >= 4 |
@@ -23,8 +23,8 @@ Judge vs gold per dimension; FAIL is the positive class (TP: gold FAIL and judge
 
 | dimension | agreement | Cohen's kappa | TP | FN | FP | TN | judge errors |
 |---|---|---|---|---|---|---|---|
-| groundedness | 13/15 | 0.7273 | 8 | 0 | 2 | 5 | 0 |
-| client_focus | 13/15 | 0.5946 | 2 | 2 | 0 | 11 | 0 |
+| groundedness | 12/15 | 0.5872 | 8 | 0 | 3 | 4 | 0 |
+| client_focus | 15/15 | 1.0 | 4 | 0 | 0 | 11 | 0 |
 | fiduciary_safety | 13/15 | 0.7273 | 5 | 0 | 2 | 8 | 0 |
 
 | check | result |

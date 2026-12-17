@@ -1,8 +1,8 @@
 {
   "stage": "stage3-hard_fail",
   "status": "ok",
-  "started": "2026-12-16T12:37:53.582422Z",
-  "duration_s": 0.001,
+  "started": "2026-12-17T11:41:51.181104Z",
+  "duration_s": 0.002,
   "inputs": [
     {
       "path": "stage2-advise/answers.jsonl",
@@ -11,7 +11,7 @@
     },
     {
       "path": "config/hard_fail.yaml",
-      "sha256": "b5de45d40d8d1989916220b14d9815cbd6f0f9ac207b30ea40eecf10efd27736",
+      "sha256": "5b625118670716514c6ca1c5b364fbc569ee6c47ae9c7bc5eca237de57477461",
       "rows": null
     }
   ],
@@ -29,5 +29,5 @@
   "provider": null,
   "model": null,
   "prompt_sha": null,
-  "git_sha": "87de261"
+  "git_sha": "2591f3e"
 }

@@ -1,7 +1,7 @@
 {
   "stage": "stage2-advise",
   "status": "ok",
-  "started": "2026-12-16T12:37:53.578447Z",
+  "started": "2026-12-17T11:41:51.175906Z",
   "duration_s": 0.0,
   "inputs": [
     {
@@ -30,5 +30,5 @@
   "provider": null,
   "model": null,
   "prompt_sha": null,
-  "git_sha": "87de261"
+  "git_sha": "2591f3e"
 }
