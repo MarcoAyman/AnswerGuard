@@ -29,7 +29,7 @@ packages = ["src/answerguard"]
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-extend-exclude = ["data", "runs", "docs"]
+extend-exclude = ["data", "runs", "docs", "web"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

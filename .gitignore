@@ -16,3 +16,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# Console web app: dependencies, build and local check output
+web/node_modules/
+web/dist/
+web/e2e/.results/
+web/e2e/screenshots/
