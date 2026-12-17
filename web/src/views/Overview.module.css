@@ -1,0 +1,57 @@
+/* Overview: one column, sections --space-7 apart with a hairline between them. */
+.hero { padding: 40px 0 var(--space-5); display: grid; gap: var(--space-5); }
+.title { font-size: var(--fs-hero); line-height: 1.08; letter-spacing: -0.022em; max-width: 21ch; text-wrap: balance; }
+.title span:first-child { color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.note { font-size: var(--fs-small); color: var(--muted); }
+
+.section { padding: var(--space-7) 0; border-top: 1px solid var(--line); display: grid; gap: var(--space-5); align-content: start; }
+.sectionHead { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 36px; }
+.hero + .section { padding-top: var(--space-4); border-top: 0; gap: var(--space-4); }
+
+/* The result strip: stamp, reason, scores. Shown only once the slip has passed the gate. */
+.result {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-7); align-items: start;
+  padding: var(--space-6) var(--space-6) var(--space-5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.stamp { padding: var(--space-3) var(--space-2) 0; }
+.resultBody { display: grid; gap: var(--space-4); }
+.headline { font-family: var(--font-display); font-size: var(--fs-h2); line-height: 1.25; max-width: 44ch; text-wrap: balance; }
+.question { color: var(--muted); display: grid; gap: 2px; }
+.smallLabel { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.scores li { display: grid; gap: 2px; padding: var(--space-3) var(--space-4) var(--space-1) 0; }
+.scores li + li { padding-left: var(--space-4); border-left: 1px solid var(--line); }
+.scoreValue { font-family: var(--font-display); font-size: 28px; line-height: 1.1; font-variant-numeric: lining-nums; }
+.scoreWord { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em; }
+.scores li[data-passes='true'] .scoreWord { color: var(--pass); }
+.scores li[data-passes='false'] .scoreWord { color: var(--block); }
+.resultMeta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-5); max-width: none; }
+.resultMeta code { color: var(--muted); }
+
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 var(--space-7); border-top: 1px solid var(--line); }
+.pair .section { border-top: 0; }
+.lead { font-family: var(--font-display); font-size: 28px; line-height: 1.22; letter-spacing: -0.01em; max-width: 30ch; text-wrap: balance; }
+.lead span { color: var(--muted); }
+.fine { font-size: var(--fs-small); color: var(--muted); }
+.fine code { color: var(--text); }
+.pair .section > :global(.textlink) { justify-self: start; }
+
+@media (max-width: 1023px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .pair .section + .section { border-top: 1px solid var(--line); }
+  .result { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .stamp { justify-self: start; padding-left: var(--space-1); }
+}
+@media (max-width: 719px) {
+  .hero { padding: var(--space-6) 0 var(--space-5); }
+  .actions { display: grid; }
+  .actions :global(.button) { width: 100%; min-height: 48px; }
+  .section { padding: var(--space-6) 0; }
+  .result { padding: var(--space-5) var(--space-4); }
+  .scores { grid-template-columns: minmax(0, 1fr); }
+  .scores li { grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: var(--space-3); padding: var(--space-3) 0; }
+  .scores li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .scoreValue { font-size: 22px; }
+  .lead { font-size: 23px; }
+}

@@ -23,8 +23,8 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
-  await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${name}.png`, fullPage: true });
+export async function shot(page: Page, info: TestInfo, name: string, fullPage = true): Promise<void> {
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${name}.png`, fullPage });
 }
 
 /** Counts requestAnimationFrame calls from page load on; read with rafCount(). */

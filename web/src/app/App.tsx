@@ -5,6 +5,7 @@ import { Header } from '../components/Header';
 import { StaticBanner } from '../components/StaticBanner';
 import { copy } from '../copy';
 import type { View } from '../model/route';
+import { Overview } from '../views/Overview';
 import css from './App.module.css';
 import { ConsoleProvider } from './ConsoleContext';
 import { useRoute } from './useRoute';
@@ -39,7 +40,7 @@ function Shell() {
       <Header route={route} />
       <StaticBanner />
       <main id="main" ref={main} tabIndex={-1} className={css.main}>
-        <Placeholder view={route.view} />
+        {route.view === 'overview' ? <Overview /> : <Placeholder view={route.view} />}
       </main>
     </>
   );
