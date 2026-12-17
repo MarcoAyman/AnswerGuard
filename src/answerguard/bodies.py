@@ -9,12 +9,16 @@ later stage. A run is done when every expected stage is done, running while one 
 from __future__ import annotations
 
 import json
+import os
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
+from answerguard.llm import read_key
 from answerguard.manifest import STAGES, read_jsonl, stage_dir_name
-from answerguard.models import StageManifest, sha256_file
+from answerguard.models import Settings, StageManifest, sha256_file
+from answerguard.runner import Paths
 from answerguard.stage_view import run_kind
 
 RUN_ID = re.compile(r"^\d{8}-\d{6}(?:-\d+)?_(?:eval|ask)$")
@@ -186,4 +190,90 @@ def run_summary(ref: RunRef, live: Live | None = None, entries: list[dict] | Non
         "duration_s": round(sum((e["manifest"] or {}).get("duration_s", 0.0) for e in entries), 3),
         "error": None if status != "failed" else _error(entries, own),
         "is_example": ref.is_example,
+    }
+
+
+def run_detail(ref: RunRef, live: Live | None = None) -> dict:
+    """The /api/runs/{id} body. Every output file the manifests list is served as rows (jsonl) or as metrics
+    (metrics.json), unless its sha256 no longer matches: then it is left out and listed in integrity_failures."""
+    entries = stage_entries(ref, live)
+    files, failures, metrics = {}, [], None
+    for e in entries:
+        for out in (e["manifest"] or {}).get("outputs", []):
+            rel, path = out["path"], ref.dir / out["path"]
+            if not path.is_file() or sha256_file(path) != out["sha256"]:
+                failures.append(rel)
+            elif path.suffix == ".jsonl":
+                files[rel] = read_jsonl(path)
+            elif path.name == "metrics.json":
+                metrics = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "summary": run_summary(ref, live, entries),
+        "stages": entries,
+        "files": files,
+        "metrics": metrics,
+        "integrity_failures": failures,
+    }
+
+
+def audit_body(refs: list[RunRef]) -> list[dict]:
+    """Every audit record of the given runs in run order, each with the console's run id. A changed audit.jsonl
+    is left out; a record seen twice (same run, time, conversation and question) is kept once."""
+    seen, records = set(), []
+    for ref in refs:
+        for rec in _rows(ref.dir, stage_entries(ref), f"{stage_dir_name(5)}/audit.jsonl") or []:
+            key = (rec["run_id"], rec["ts"], rec["conversation_id"], rec["question"])
+            if key not in seen:
+                seen.add(key)
+                records.append(rec | {"run_id": ref.id})
+    return records
+
+
+def nvidia_key_present(settings: Settings, root: Path, env: Mapping[str, str] | None = None) -> bool:
+    """Is an NVIDIA key set (environment, else .env)? Only this yes/no leaves the function, never the key."""
+    env = os.environ if env is None else env
+    return read_key(settings.profiles["nvidia"].api_key_env, env, root / ".env") is not None
+
+
+def next_run(key_present: bool, last_probe: bool | None) -> tuple[str, str]:
+    """Where a run with provider auto goes now, and why. Never probes: last_probe is the cached result."""
+    if not key_present:
+        return "ollama", "no key set"
+    if last_probe is False:
+        return "ollama", "the last NVIDIA probe failed"
+    if last_probe is True:
+        return "nvidia", "NVIDIA key set and the last probe passed"
+    return "nvidia", "NVIDIA key set; each run probes both models first and uses local Ollama if they do not answer"
+
+
+def models_body(
+    settings: Settings, key_present: bool, last_probe: bool | None = None, ollama_reachable: bool | None = None
+) -> dict:
+    """The /api/models body: both profiles from settings.yaml and where the next run goes. Never key material."""
+    provider, reason = next_run(key_present, last_probe)
+    return {
+        "next_run_provider": provider,
+        "reason": reason,
+        "nvidia_key_present": key_present,
+        "ollama_reachable": ollama_reachable,
+        "profiles": {
+            name: {"base_url": p.base_url, "advisor_model": p.advisor_model, "judge_model": p.judge_model}
+            for name, p in settings.profiles.items()
+        },
+        "settings": {
+            "pass_threshold": settings.pass_threshold,
+            "top_k": settings.top_k,
+            "judge_top_k": settings.judge_top_k,
+            "temperature": settings.temperature,
+        },
+    }
+
+
+def dataset_body(paths: Paths) -> dict:
+    """The /api/dataset body: the 23 excerpts and 15 labelled conversations as stored, plus their provenance."""
+    return {
+        "excerpts": read_jsonl(paths.rules),
+        "conversations": read_jsonl(paths.conversations),
+        "sources_md": (paths.rules.parent / "SOURCES.md").read_text(encoding="utf-8"),
+        "provenance_md": (paths.conversations.parent / "PROVENANCE.md").read_text(encoding="utf-8"),
     }

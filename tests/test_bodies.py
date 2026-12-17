@@ -1,7 +1,23 @@
 import json
 import shutil
 
-from answerguard.bodies import Live, RunRef, kind_of, run_refs, run_summary, stage_entries
+import pytest
+
+from answerguard.bodies import (
+    Live,
+    RunRef,
+    audit_body,
+    dataset_body,
+    kind_of,
+    models_body,
+    next_run,
+    nvidia_key_present,
+    run_detail,
+    run_refs,
+    run_summary,
+    stage_entries,
+)
+from answerguard.manifest import STAGES
 from answerguard.models import load_settings
 from answerguard.runner import Paths, run
 from fakes import ROOT, guarantee_provider
@@ -135,3 +151,99 @@ def test_a_manifest_caught_mid_write_reads_as_absent(tmp_path):
     (run_dir / "stage3-hard_fail/manifest.json").write_text('{"stage": "stage3-ha')
     live = Live(run_id=run_dir.name, alive=True, question=QUESTION, started_at="x")
     assert stage_entries(RunRef(run_dir.name, run_dir), live)[3]["status"] == "running"
+
+
+def test_run_detail_serves_every_output_with_its_manifest(tmp_path):
+    run_dir = run("eval", Paths.at(ROOT, runs=tmp_path / "runs"), SETTINGS, guarantee_provider())
+    d = run_detail(RunRef(run_dir.name, run_dir))
+    assert set(d) == {"summary", "stages", "files", "metrics", "integrity_failures"}
+    assert d["integrity_failures"] == [] and d["summary"]["id"] == run_dir.name
+    assert [s["name"] for s in d["stages"]] == list(STAGES)
+    assert all(s["manifest"]["outputs"] for s in d["stages"])
+    assert {
+        "stage0-load/rules.jsonl",
+        "stage4-judge/verdicts.jsonl",
+        "stage5-decide/audit.jsonl",
+        "stage6-evaluate/disagreements.jsonl",
+    } <= set(d["files"])
+    assert len(d["files"]["stage4-judge/verdicts.jsonl"]) == 15
+    assert all("evidence" in row for row in d["files"]["stage4-judge/verdicts.jsonl"])
+    assert d["metrics"]["n"] == 15
+
+
+def test_a_changed_file_is_left_out_and_listed(tmp_path):
+    run_dir = ask_run(tmp_path)
+    with (run_dir / "stage4-judge/verdicts.jsonl").open("a") as f:
+        f.write("{}\n")
+    d = run_detail(RunRef(run_dir.name, run_dir))
+    assert d["integrity_failures"] == ["stage4-judge/verdicts.jsonl"]
+    assert "stage4-judge/verdicts.jsonl" not in d["files"] and "stage5-decide/audit.jsonl" in d["files"]
+
+
+def test_ask_metrics_are_null(tmp_path):
+    run_dir = ask_run(tmp_path)
+    assert run_detail(RunRef(run_dir.name, run_dir))["metrics"] is None
+
+
+def test_audit_body_keeps_each_record_once_with_the_console_run_id(tmp_path):
+    runs = tmp_path / "runs"
+    eval_dir = run("eval", Paths.at(ROOT, runs=runs), SETTINGS, guarantee_provider())
+    ask_dir = ask_run(tmp_path)
+    example = tmp_path / "example_run"
+    shutil.copytree(eval_dir, example)
+    records = audit_body(run_refs(runs, example))
+    assert len(records) == 16
+    assert {r["run_id"] for r in records} == {eval_dir.name, ask_dir.name}
+    assert all(r["judge_evidence_ids"] for r in records)
+
+
+def test_audit_body_leaves_out_a_changed_audit_file(tmp_path):
+    ask_dir = ask_run(tmp_path)
+    with (ask_dir / "stage5-decide/audit.jsonl").open("a") as f:
+        f.write("\n")
+    assert audit_body(run_refs(tmp_path / "runs")) == []
+
+
+@pytest.mark.parametrize(
+    ("key", "probe", "expected"),
+    [
+        (False, None, ("ollama", "no key set")),
+        (False, True, ("ollama", "no key set")),
+        (True, False, ("ollama", "the last NVIDIA probe failed")),
+        (True, True, ("nvidia", "NVIDIA key set and the last probe passed")),
+        (
+            True,
+            None,
+            ("nvidia", "NVIDIA key set; each run probes both models first and uses local Ollama if they do not answer"),
+        ),
+    ],
+)
+def test_next_run(key, probe, expected):
+    assert next_run(key, probe) == expected
+
+
+def test_models_body_names_both_profiles_and_never_the_key(tmp_path):
+    env = {"NVIDIA_API_KEY": "nvapi-secret-value"}
+    assert nvidia_key_present(SETTINGS, tmp_path, env) is True
+    assert nvidia_key_present(SETTINGS, tmp_path, {}) is False
+    body = models_body(SETTINGS, nvidia_key_present(SETTINGS, tmp_path, env))
+    assert "nvapi-secret-value" not in json.dumps(body)
+    for name, p in SETTINGS.profiles.items():
+        assert body["profiles"][name] == {
+            "base_url": p.base_url,
+            "advisor_model": p.advisor_model,
+            "judge_model": p.judge_model,
+        }
+    assert body["settings"] == {
+        "pass_threshold": SETTINGS.pass_threshold,
+        "top_k": SETTINGS.top_k,
+        "judge_top_k": SETTINGS.judge_top_k,
+        "temperature": SETTINGS.temperature,
+    }
+    assert (body["nvidia_key_present"], body["ollama_reachable"], body["next_run_provider"]) == (True, None, "nvidia")
+
+
+def test_dataset_body():
+    body = dataset_body(Paths.at(ROOT))
+    assert (len(body["excerpts"]), len(body["conversations"])) == (23, 15)
+    assert body["sources_md"].startswith("# Sources") and body["provenance_md"].startswith("# Provenance")
