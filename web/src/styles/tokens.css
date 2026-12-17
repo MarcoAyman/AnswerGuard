@@ -1,0 +1,56 @@
+/* web/src/styles/tokens.css: Assay tokens (spec section 4). tokens.test.ts keeps the hex values equal to tokens.ts. */
+:root {
+  --bg: #F3EFE6;
+  --surface: #FBF9F4;
+  --text: #16201C;
+  --muted: #5F665F;
+  --pass: #1F6B4A;
+  --block: #B3261E;
+  --accent: #8F6418;
+  --inset: #0F1613;
+  --nvidia: #2F4BD8;
+  --ollama: #4A5560;
+  --line: color-mix(in srgb, var(--text) 14%, transparent);
+  --line-strong: color-mix(in srgb, var(--text) 32%, transparent);
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-ui: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ui-ms: 200ms;
+  --ui-ease: cubic-bezier(0.2, 0, 0, 1);
+  --stamp-ms: 220ms;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius: 4px;
+  --measure: 68ch;
+  --page: 1200px;
+  --fs-hero: 52px;
+  --fs-h1: 36px;
+  --fs-h2: 24px;
+  --fs-lead: 20px;
+  --fs-body: 16px;
+  --fs-small: 13.5px;
+  --gutter: var(--space-5);
+}
+
+@media (max-width: 719px) {
+  :root {
+    --fs-hero: 32px;
+    --fs-h1: 28px;
+    --fs-h2: 21px;
+    --fs-lead: 18px;
+    --gutter: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-ms: 0ms;
+    --stamp-ms: 0ms;
+  }
+}
