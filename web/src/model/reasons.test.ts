@@ -83,3 +83,10 @@ describe('against every real decision in the snapshot', () => {
     }
   });
 });
+
+describe('short reason names for the Audit log filter', () => {
+  it('has one for every code in the table, and no other', async () => {
+    const { REASON_SHORT } = await import('../copy');
+    expect(Object.keys(REASON_SHORT).sort()).toEqual(Object.keys(REASONS).sort());
+  });
+});

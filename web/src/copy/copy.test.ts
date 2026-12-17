@@ -85,3 +85,19 @@ describe('settings the verbatim sentences depend on', () => {
     expect([top_k, pass_threshold]).toEqual([5, 4]);
   });
 });
+describe('copy added for the views', () => {
+  it('kappa always names Cohen and its n', () => {
+    expect(c.kappaFigure(0.712, 15)).toBe("Cohen's kappa 0.71, over 15 conversations.");
+    expect(c.kappaFigure(null, 15)).toBe("Cohen's kappa is not defined for these 15 conversations.");
+  });
+  it('counts carry their n', () => {
+    expect(c.confusionCaption(15)).toBe('Out of 15 conversations.');
+    expect(c.errorsFigure(1, 15)).toBe('The judge returned no usable score for 1 of 15.');
+  });
+  it('small labels', () => {
+    expect(c.seconds(2.345)).toBe('2.3 s');
+    expect(c.attemptLabel(2)).toBe('Attempt 2');
+    expect(c.copy.a11y.skip).toBe('Skip to content');
+    expect(c.copy.decisionConfusion.bothBlock).toBe('Both say block');
+  });
+});

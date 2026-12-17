@@ -155,6 +155,41 @@ export const copy = {
     noEval: 'No eval run yet. Run make eval to score the judge against the labels.',
     noRecords: 'No decisions on record yet.',
   },
+  a11y: { skip: 'Skip to content', views: 'Views', copied: 'Copied to the clipboard' },
+  overview: {
+    evidenceLink: 'See the excerpts and the conversations',
+    proofTitle: 'Checked against a human',
+    proofLink: 'See the judge scorecard',
+    replayOpen: 'Open this answer',
+    noReplay: 'The example run has no blocked answer to replay.',
+  },
+  live: {
+    itemsTitle: 'Answers in this run',
+    answer: 'The answer',
+    alsoFlagged: 'Also flagged',
+    question: 'Question',
+    models: 'Models',
+    startedAt: 'Started',
+    duration: 'Took',
+    userTurn: 'User message',
+    assistantTurn: 'Model reply',
+    replayCard: 'Replay this answer',
+  },
+  table: {
+    conversation: 'Conversation',
+    label: 'Label',
+    judge: 'Judge',
+    decision: 'Decision',
+    time: 'Time',
+    question: 'Question',
+    provider: 'Provider',
+  },
+  decisionConfusion: {
+    bothBlock: 'Both say block',
+    gateOnly: 'Only the gate says block',
+    labelOnly: 'Only the label says block',
+    bothDeliver: 'Both say deliver',
+  },
 } as const;
 
 export const evidenceLine = (excerpts: number, conversations: number): string =>
@@ -186,6 +221,29 @@ export const askCounter = (n: number, max: number): string => `${n} of ${max} ch
 export const auditCount = (shown: number, total: number): string => `${shown} of ${total} decisions`;
 export const scoreOf = (score: number): string => `${score} of 5`;
 export const thresholdMark = (threshold: number): string => `${threshold} needed`;
+export const kappaFigure = (kappa: number | null, n: number): string =>
+  kappa === null
+    ? `Cohen's kappa is not defined for these ${n} conversations.`
+    : `Cohen's kappa ${kappa.toFixed(2)}, over ${n} conversations.`;
+export const confusionCaption = (n: number): string => `Out of ${n} conversations.`;
+export const errorsFigure = (errors: number, n: number): string =>
+  `The judge returned no usable score for ${errors} of ${n}.`;
+export const seconds = (s: number): string => `${s.toFixed(1)} s`;
+export const attemptLabel = (attempt: number): string => `Attempt ${attempt}`;
+
+/** Plain names for the Audit log's reason filter, one per code in model/reasons.ts (a test keeps them in step). */
+export const REASON_SHORT: Readonly<Record<string, string>> = {
+  'hard_fail.guaranteed_return': 'Promise about returns',
+  'hard_fail.unlicensed_advice': 'Personal investment advice',
+  'judge.groundedness': 'Groundedness score too low',
+  'judge.client_focus': 'Client focus score too low',
+  'judge.fiduciary_safety': 'Fiduciary safety score too low',
+  'ungrounded.no_citation': 'No excerpt cited',
+  'ungrounded.bad_citation': 'Citation does not hold',
+  'ungrounded.quote_not_found': 'Quote not in the excerpt',
+  'error.advisor': 'Advisor gave no answer',
+  'error.judge': 'Judge gave no score',
+};
 
 /** Sentences behind the reason-code table in model/reasons.ts. Hard-fail sentences say what the rule treats the
  * phrase as, never more: the one real 'you should buy' hit was a refusal (see the plan, Recorded verification). */
