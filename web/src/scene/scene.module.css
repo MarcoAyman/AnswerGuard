@@ -1,0 +1,129 @@
+/* The Assay scene's frame: the dark inset on the paper page, the labels laid over the 3D view, the SVG path and
+   the legend. On the inset only paper colours carry text (tokens.test.ts); red, green and brass are shapes. */
+.figure { display: grid; gap: var(--space-5); }
+.inset {
+  position: relative; overflow: hidden; isolation: isolate;
+  aspect-ratio: 16 / 7; border-radius: var(--radius);
+  background: var(--inset); color: var(--bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bg) 10%, transparent);
+  --on-inset-muted: color-mix(in srgb, var(--bg) 62%, var(--inset));
+  --on-inset-line: color-mix(in srgb, var(--bg) 16%, transparent);
+  --on-inset-block: color-mix(in srgb, var(--block) 62%, var(--bg));
+  --on-inset-pass: color-mix(in srgb, var(--pass) 52%, var(--bg));
+  --on-inset-brass: color-mix(in srgb, var(--accent) 70%, var(--bg));
+}
+.figure[data-renderer='svg'] .inset { aspect-ratio: auto; }
+.canvas { position: absolute; inset: 0; }
+.canvas canvas { display: block; }
+
+/* Labels over the 3D view, placed from the projected station positions. */
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.label {
+  position: absolute; transform: translate(-50%, -100%);
+  padding-bottom: 4px; border-bottom: 2px solid transparent;
+  font: 600 12px/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: border-color var(--ui-ms) var(--ui-ease), color var(--ui-ms) var(--ui-ease);
+}
+.label[data-physical='false'] { color: var(--on-inset-muted); font-weight: 500; }
+.label[data-current='true'] { border-bottom-color: var(--on-inset-brass); color: var(--surface); }
+.foot { position: absolute; transform: translate(-50%, 6px); }
+.labels[data-mode='above'] .foot[data-station='gate'] { transform: translate(8px, 10px); }
+.labels[data-mode='above'] .foot[data-station='comb'] { transform: translate(-86%, 6px); }
+.labels[data-mode='above'] .foot[data-station='dials'] { transform: translate(-50%, 6px); }
+.labels[data-mode='beside'] .label { transform: translate(-100%, -50%); padding-bottom: 3px; }
+.labels[data-mode='beside'] .foot { left: auto !important; right: var(--space-3); transform: translate(0, -50%); }
+.labels[data-mode='beside'] .foot[data-latest='false'] { display: none; }
+.labels[data-mode='beside'] .readout li { justify-content: flex-end; }
+.labels[data-mode='beside'] .hitSpan, .labels[data-mode='beside'] .scoreLabel { display: none; }
+
+/* Readouts: what a station found. */
+.readout { display: grid; gap: 3px; font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
+.readout li { display: flex; align-items: center; gap: 6px; }
+.readout code { font-family: var(--font-mono); font-size: 11.5px; color: var(--on-inset-muted); }
+.hitMark { width: 8px; height: 8px; flex: none; background: var(--on-inset-block); border-radius: 1px; }
+.hitSpan { font-family: var(--font-display); font-style: italic; font-size: 14.5px; quotes: '\2018' '\2019'; }
+.score svg { flex: none; }
+.score[data-passes='true'] svg { color: var(--on-inset-pass); }
+.score[data-passes='false'] svg { color: var(--on-inset-block); }
+.scoreLabel { color: var(--on-inset-muted); }
+.scoreValue { font-family: var(--font-display); font-size: 15px; font-weight: 500; font-variant-numeric: lining-nums; }
+.scoreWord { font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; }
+.gateWord {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  font: 600 15px/1 var(--font-display); letter-spacing: 0.16em;
+}
+.gateWord[data-gate='drop'] svg { color: var(--on-inset-block); }
+.gateWord[data-gate='open'] svg { color: var(--on-inset-pass); }
+
+/* The slip, enlarged: the answer's first line, as it is written on the slip in the scene. */
+.slipTag {
+  position: absolute; left: var(--space-4); bottom: var(--space-4); max-width: min(40%, 340px);
+  display: grid; gap: 2px; padding: var(--space-2) var(--space-3);
+  background: var(--surface); color: var(--text); border-radius: 2px;
+}
+.slipLine { font-family: var(--font-display); font-size: 15px; line-height: 1.3; }
+.slipTag code { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+
+/* The SVG path. */
+.path { padding: var(--space-6) var(--space-5) var(--space-5); display: grid; gap: var(--space-3); }
+.pathTrack { min-height: 52px; display: grid; align-items: end; }
+.pathSlipCell { width: calc(100% / 6); padding-right: var(--space-4); transition: transform var(--ui-ms) var(--ui-ease); }
+.pathSlip { display: block; padding: 6px var(--space-2); border-radius: 2px; background: var(--surface); color: var(--text); }
+.pathSlip span {
+  font: 500 12.5px/1.25 var(--font-display);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pathSlipInline { display: none; }
+.pathStations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 2px solid var(--on-inset-brass); }
+.pathStation { display: grid; align-content: start; gap: var(--space-2); padding: var(--space-4) var(--space-3) 0 0; }
+.pathText { display: grid; gap: var(--space-2); justify-items: start; }
+.pathTitle { font: 600 12px/1.2 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.pathStation[data-physical='false'] .pathTitle { color: var(--on-inset-muted); font-weight: 500; }
+.pathStation[data-current='true'] .pathTitle { border-bottom-color: var(--on-inset-brass); }
+.path .readout { white-space: normal; }
+.path .readout { gap: var(--space-2); }
+.path .readout li { flex-wrap: wrap; row-gap: 0; }
+.path .scoreLabel { order: -1; flex-basis: 100%; }
+.path .hitSpan { flex-basis: 100%; }
+.icon { width: 64px; height: 48px; stroke: var(--bg); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.inkFill { fill: color-mix(in srgb, var(--bg) 12%, var(--inset)); }
+.blockFill { fill: var(--on-inset-block); }
+.passFill { fill: var(--on-inset-pass); }
+.blockStroke { stroke: var(--on-inset-block); }
+.passStroke { stroke: var(--on-inset-pass); }
+.brassStroke { stroke: var(--on-inset-brass); }
+.trackStroke { stroke: var(--on-inset-line); }
+
+/* The legend: six stations, one sentence each. */
+.legend { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-5); counter-reset: station; }
+.legendItem {
+  counter-increment: station; display: grid; align-content: start; gap: var(--space-1);
+  padding-top: var(--space-3); border-top: 1px solid var(--line-strong);
+  transition: border-color var(--ui-ms) var(--ui-ease);
+}
+.legendItem[aria-current='step'] { border-top-color: var(--accent); box-shadow: 0 -1px 0 var(--accent); }
+.legendTitle { font-weight: 600; font-size: 15px; }
+.legendTitle::before {
+  content: counter(station); margin-right: var(--space-2);
+  font-family: var(--font-display); font-weight: 500; font-size: 17px; color: var(--accent);
+}
+.legendSentence { font-size: var(--fs-small); line-height: 1.45; color: var(--muted); }
+.legendItem[data-physical='true'] .legendSentence { color: var(--text); }
+
+@media (max-width: 1023px) {
+  .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 719px) {
+  .inset { aspect-ratio: 4 / 5; }
+  .legend { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .legendItem { padding: var(--space-3) 0; }
+  .label { font-size: 11px; letter-spacing: 0.08em; }
+  .slipTag { left: var(--space-3); bottom: var(--space-3); max-width: 58%; }
+  .slipLine { font-size: 14px; }
+  .path { padding: var(--space-4); }
+  .path .hitSpan, .path .scoreLabel { display: inline; }
+  .pathTrack { display: none; }
+  .pathSlipInline { display: block; }
+  .pathStations { grid-template-columns: minmax(0, 1fr); border-top: 0; border-left: 2px solid var(--on-inset-brass); }
+  .pathStation { grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0 var(--space-3) var(--space-3); }
+}
