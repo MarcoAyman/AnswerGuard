@@ -57,8 +57,8 @@ def example_id(example: Path) -> str:
 
 
 def run_refs(runs_root: Path, example: Path | None = None) -> list[RunRef]:
-    """Run folders under runs/ newest first (a folder counts before its first manifest: a live run starts empty),
-    then the committed example run. If runs/ already holds the example's original, that folder is marked as the
+    """Run folders under runs/ plus the committed example run, newest first by id (a folder counts before its first
+    manifest: a live run starts empty). If runs/ already holds the example's original, that folder is marked as the
     example instead of listing the run twice."""
     refs = []
     if runs_root.is_dir():
@@ -70,7 +70,7 @@ def run_refs(runs_root: Path, example: Path | None = None) -> list[RunRef]:
             refs = [RunRef(r.id, r.dir, True) if r.id == ex_id else r for r in refs]
         else:
             refs.append(RunRef(ex_id, example, True))
-    return refs
+    return sorted(refs, key=lambda r: r.id, reverse=True)
 
 
 def kind_of(ref: RunRef) -> str:

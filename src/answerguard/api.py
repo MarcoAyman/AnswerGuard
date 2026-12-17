@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel
 
@@ -19,6 +20,7 @@ from answerguard.models import load_settings
 from answerguard.runner import Paths
 
 HOST, PORT = "127.0.0.1", 8502
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]  # any other Host header (DNS rebinding) gets 400
 MAX_QUESTION = 2000
 
 
@@ -35,6 +37,7 @@ def create_app(
     example = example if example is not None else paths.root / "docs/results/example_run"
     dist = dist if dist is not None else paths.root / "web/dist"
     app = FastAPI(title="AnswerGuard console", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
 
     def find(run_id: str) -> bodies.RunRef:
         ref = next((r for r in bodies.run_refs(paths.runs, example) if r.id == run_id), None)
@@ -90,9 +93,12 @@ def create_app(
             return PlainTextResponse(
                 "web/dist is missing: run `make dashboard`, which builds the web app first.", status_code=503
             )
-        target = (dist / path).resolve()
-        if path and target.is_file() and target.is_relative_to(dist.resolve()):
-            return FileResponse(target)
+        try:
+            target = (dist / path).resolve()
+            if path and target.is_file() and target.is_relative_to(dist.resolve()):
+                return FileResponse(target)
+        except (OSError, ValueError):  # a NUL byte or a name too long for the file system: not a file of ours
+            pass
         return FileResponse(index)
 
     return app

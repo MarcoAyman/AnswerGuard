@@ -33,7 +33,7 @@ def test_export_bodies_equal_the_api_bodies(tmp_path):
     paths = Paths.at(root)
     out = write_export(paths, env={})
     jobs = Jobs(paths, load_settings(paths.settings), env={}, http_get=None)
-    client = TestClient(create_app(paths, jobs=jobs))
+    client = TestClient(create_app(paths, jobs=jobs), base_url="http://127.0.0.1")
 
     def file(rel):
         return json.loads((out / rel).read_text(encoding="utf-8"))
@@ -61,19 +61,21 @@ def test_export_keeps_the_example_and_the_newest_finished_asks(tmp_path):
         d.rename(runs / name)
     shutil.rmtree(runs / names[-1] / "stage5-decide")  # the newest ask never finished
     ids = [r.id for r in snapshot_refs(Paths.at(root), root / "docs/results/example_run")]
-    assert ids == [names[2], names[1], names[0], example_id(root)]
+    assert ids == [example_id(root), names[2], names[1], names[0]]  # newest first: the example was made today
 
 
 def test_export_leaves_out_ask_runs_that_did_not_record_their_prompts(tmp_path):
     # Ask runs made before the prompt split have no stage2-advise/requests.jsonl in their manifest: they stay local.
-    root, (old, new) = make_repo(tmp_path, 2)
+    root, asks = make_repo(tmp_path, 2)
+    old = asks[0].rename(root / "runs/20261216-100000_ask")
+    new = asks[1].rename(root / "runs/20261216-110000_ask")
     manifest_path = old / "stage2-advise/manifest.json"
     manifest = json.loads(manifest_path.read_text())
     manifest["outputs"] = [o for o in manifest["outputs"] if not o["path"].endswith("requests.jsonl")]
     manifest_path.write_text(json.dumps(manifest))
     (old / "stage2-advise/requests.jsonl").unlink()
     ids = [r.id for r in snapshot_refs(Paths.at(root), root / "docs/results/example_run")]
-    assert ids == [new.name, example_id(root)]
+    assert ids == [example_id(root), new.name]
 
 
 def test_export_starts_from_an_empty_folder(tmp_path):

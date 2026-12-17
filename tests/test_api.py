@@ -40,7 +40,7 @@ def fake_pick(gate=None):
 def client_for(root, pick=None, dist=None):
     paths = Paths.at(root)
     jobs = Jobs(paths, load_settings(paths.settings), pick=pick or fake_pick(), env={}, http_get=None)
-    return TestClient(create_app(paths, jobs=jobs, dist=dist)), jobs
+    return TestClient(create_app(paths, jobs=jobs, dist=dist), base_url="http://127.0.0.1"), jobs
 
 
 def test_health(repo):
@@ -183,3 +183,20 @@ def test_without_a_build_the_page_says_how_to_make_one(repo, tmp_path):
     client, _ = client_for(repo, dist=tmp_path / "no-dist")
     resp = client.get("/")
     assert resp.status_code == 503 and "make dashboard" in resp.text
+
+
+def test_a_path_the_file_system_cannot_take_gets_the_index(repo, tmp_path):
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    (dist / "index.html").write_text("<!doctype html><title>console</title>")
+    client, _ = client_for(repo, dist=dist)
+    for path in ("/%00", "/" + "a" * 5000):
+        resp = client.get(path)
+        assert resp.status_code == 200 and resp.text.startswith("<!doctype html>"), path[:10]
+
+
+def test_a_foreign_host_header_is_refused(repo):
+    client, _ = client_for(repo)
+    assert client.get("/api/health", headers={"Host": "evil.example"}).status_code == 400
+    assert client.get("/api/health", headers={"Host": "localhost:8502"}).status_code == 200
+    assert client.get("/api/health").status_code == 200

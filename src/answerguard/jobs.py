@@ -80,8 +80,8 @@ class Jobs:
             started = datetime.now(UTC).isoformat(timespec="seconds")
             job = Job(new_run_dir(self.paths.runs, "ask"), question, choice, started)
             job.thread = threading.Thread(target=self._work, args=(job,), name=f"ask-{job.run_dir.name}", daemon=True)
+            job.thread.start()  # first: a thread that cannot start must not become the live job
             self.job = job
-            job.thread.start()
             return job.run_dir.name
 
     def _work(self, job: Job) -> None:
@@ -99,8 +99,8 @@ class Jobs:
             run("ask", self.paths, self.settings, job.provider, question=job.question, run_dir=job.run_dir)
         except Exception as exc:  # shown on the run as its error text, never swallowed
             job.error = f"{type(exc).__name__}: {exc}"[:500]
-        finally:
-            self.check_ollama()
+        finally:  # in its own thread, so the 2-second check never keeps this run "running"
+            threading.Thread(target=self.check_ollama, name="ollama-check", daemon=True).start()
 
     def check_ollama(self) -> None:
         """Does local Ollama answer? One 2-second GET of its model list. GET /api/models reads only this cache."""

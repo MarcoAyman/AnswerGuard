@@ -60,6 +60,18 @@ def test_run_refs_newest_first_then_the_example(tmp_path):
     assert refs[-1].dir == example
 
 
+def test_a_newer_example_sorts_among_the_runs_by_its_id(tmp_path):
+    runs = tmp_path / "runs"
+    for name in ("20261216-100000_ask", "20261218-090000_ask"):
+        (runs / name).mkdir(parents=True)
+    example = fake_example(tmp_path / "example_run", "20261217-120000_eval")
+    assert [r.id for r in run_refs(runs, example)] == [
+        "20261218-090000_ask",
+        "20261217-120000_eval",
+        "20261216-100000_ask",
+    ]
+
+
 def test_the_example_is_listed_once_when_runs_holds_its_original(tmp_path):
     runs = tmp_path / "runs"
     (runs / "20261215-090000_eval").mkdir(parents=True)
