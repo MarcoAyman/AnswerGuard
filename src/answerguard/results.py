@@ -1,7 +1,6 @@
 """README numbers from a real eval run only (spec section 3, Results). `answerguard readme` reads the latest eval
 run, writes docs/results/latest.json, copies that run to docs/results/example_run/ and rewrites the README block
-between the markers. No number in the README is typed by hand. The tables reuse the dashboard's row builders, so
-the README and the Judge eval page show the same labels and figures."""
+between the markers. No number in the README is typed by hand. The tables reuse the row builders in stage_view.py."""
 
 from __future__ import annotations
 

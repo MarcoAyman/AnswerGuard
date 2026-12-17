@@ -1,6 +1,6 @@
-"""Pure models behind the dashboard (spec section 3, Dashboard). One StageView per stage, built only from the
+"""Pure models behind the stage views (spec section 3). One StageView per stage, built only from the
 stage manifests of a run folder: what the stage read, what it did and counted, what it wrote. Plus the Audit log,
-gold-vs-judge and metrics tables, which the README block (results.py) reuses. No Streamlit import here."""
+gold-vs-judge and metrics tables, which the README block (results.py) reuses."""
 
 from __future__ import annotations
 

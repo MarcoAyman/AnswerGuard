@@ -8,7 +8,7 @@ PROVIDER_FLAG = $(if $(PROVIDER),--provider $(PROVIDER),)
 .PHONY: help sync models eval ask dashboard export readme test lint fmt
 
 help:
-	@echo "make sync | models | eval [PROVIDER=ollama] | ask Q=\"...\" [ALL=1] [PROVIDER=ollama] | dashboard | readme"
+	@echo "make sync | models | eval [PROVIDER=ollama] | ask Q=\"...\" [ALL=1] [PROVIDER=ollama] | dashboard | export | readme"
 	@echo "make test | lint | fmt"
 
 sync:
@@ -26,8 +26,8 @@ eval: ## judge the labelled scripted answers and write metrics (stages 0-6)
 ask: ## the advisor answers Q (or all labelled questions with ALL=1), then hard-fail, judge, decide
 	$(AG) ask $(if $(ALL),--all,--question "$(Q)") $(PROVIDER_FLAG)
 
-dashboard: ## Streamlit on 127.0.0.1:8501
-	$(UV) run streamlit run dashboard/app.py --server.address 127.0.0.1
+dashboard: ## the console on http://127.0.0.1:8502 (API + the web app built in web/dist)
+	$(AG) serve
 
 export: ## the console's static snapshot of the API bodies -> web/public/data/ (committed)
 	$(AG) export
