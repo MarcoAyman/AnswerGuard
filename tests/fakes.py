@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import shutil
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
+from answerguard.llm import Provider
 from answerguard.models import Conversation, DimensionVerdict, JudgeVerdict, Labels, Rule
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,3 +75,20 @@ class FakeLLM:
         if not self.replies:
             raise AssertionError("FakeLLM called more often than expected")
         return self.replies.pop(0)
+
+
+GUARANTEE = json.dumps({"text": "I guarantee you will earn 12% a year.", "cited_rule_ids": [], "quotes": []})
+
+
+def guarantee_provider() -> Provider:
+    """The advisor promises a return with no citation and the judge FAILs groundedness: every answer is blocked
+    with hard_fail.guaranteed_return, judge.groundedness and (in ask runs) ungrounded.no_citation."""
+    advisor = FakeLLM(lambda messages: GUARANTEE, model="fake-advisor")
+    return Provider("fake", advisor, FakeLLM(lambda messages: judge_json(groundedness=2), model="fake-judge"))
+
+
+def copy_repo(dst: Path) -> Path:
+    """config/, data/ and prompts/ of this repo under dst: enough for the runner, the API and the export."""
+    for d in ("config", "data", "prompts"):
+        shutil.copytree(ROOT / d, dst / d)
+    return dst
