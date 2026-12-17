@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from answerguard.export import write_export
 from answerguard.llm import pick_provider
 from answerguard.manifest import read_jsonl, stage_dir_name
 from answerguard.models import load_settings
@@ -47,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     which.add_argument("--all", dest="all_questions", action="store_true", help="every labelled question")
     sub.add_parser("readme", help="latest eval run -> docs/results/ and the README block")
     sub.add_parser("serve", help="the console on http://127.0.0.1:8502: API plus the built web app")
+    sub.add_parser("export", help="the console's static snapshot -> web/public/data/")
     args = parser.parse_args(argv)
 
     paths = Paths.at(Path.cwd())
@@ -58,6 +60,10 @@ def main(argv: list[str] | None = None) -> int:
         from answerguard.api import serve  # FastAPI and uvicorn load only for this command
 
         serve(paths.root)
+        return 0
+    if args.cmd == "export":
+        out = write_export(paths)
+        print(f"console snapshot written to {out.relative_to(paths.root).as_posix()}")
         return 0
     question = getattr(args, "question", None)
     if args.cmd == "ask" and question is not None and not question.strip():

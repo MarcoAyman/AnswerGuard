@@ -1,0 +1,24 @@
+{
+ "next_run_provider": "ollama",
+ "reason": "no key set",
+ "nvidia_key_present": false,
+ "ollama_reachable": null,
+ "profiles": {
+  "nvidia": {
+   "base_url": "https://integrate.api.nvidia.com/v1",
+   "advisor_model": "meta/llama-3.3-70b-instruct",
+   "judge_model": "openai/gpt-oss-120b"
+  },
+  "ollama": {
+   "base_url": "http://localhost:11434/v1",
+   "advisor_model": "gemma4:12b-it-qat-32k",
+   "judge_model": "qwen3.5:9b-32k"
+  }
+ },
+ "settings": {
+  "pass_threshold": 4,
+  "top_k": 5,
+  "judge_top_k": 8,
+  "temperature": 0.0
+ }
+}

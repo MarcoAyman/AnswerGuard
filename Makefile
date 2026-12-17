@@ -5,7 +5,7 @@ UV ?= uv
 AG = $(UV) run python -m answerguard
 PROVIDER_FLAG = $(if $(PROVIDER),--provider $(PROVIDER),)
 
-.PHONY: help sync models eval ask dashboard readme test lint fmt
+.PHONY: help sync models eval ask dashboard export readme test lint fmt
 
 help:
 	@echo "make sync | models | eval [PROVIDER=ollama] | ask Q=\"...\" [ALL=1] [PROVIDER=ollama] | dashboard | readme"
@@ -28,6 +28,9 @@ ask: ## the advisor answers Q (or all labelled questions with ALL=1), then hard-
 
 dashboard: ## Streamlit on 127.0.0.1:8501
 	$(UV) run streamlit run dashboard/app.py --server.address 127.0.0.1
+
+export: ## the console's static snapshot of the API bodies -> web/public/data/ (committed)
+	$(AG) export
 
 readme: ## latest eval run -> docs/results/ and the README results block
 	$(AG) readme

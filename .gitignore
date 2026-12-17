@@ -4,7 +4,7 @@
 !.env.example
 
 # Run outputs and caches
-runs/
+/runs/
 .cache/
 
 # Working notes, not part of the repository
