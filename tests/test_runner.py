@@ -9,7 +9,7 @@ from answerguard.llm import Provider
 from answerguard.manifest import STAGES, read_jsonl
 from answerguard.models import DIMENSIONS, AuditRecord, StageManifest, load_settings, sha256_file
 from answerguard.retrieve import BM25
-from answerguard.runner import Paths, run
+from answerguard.runner import Paths, new_run_dir, run
 from fakes import ROOT, FakeLLM, judge_json
 
 SETTINGS = load_settings(ROOT / "config/settings.yaml")
@@ -143,3 +143,17 @@ def test_cli_eval_prints_a_summary(tmp_path, monkeypatch, capsys):
     assert "retrieval recall@5 (advisor, question only):" in out
     assert "judge evidence recall@8 (question + answer):" in out
     assert len(list((tmp_path / "runs").iterdir())) == 1
+
+
+def test_run_writes_into_a_run_dir_made_before_it_starts(tmp_path):
+    run_dir = new_run_dir(tmp_path, "ask")
+    got = run(
+        "ask",
+        Paths.at(ROOT, runs=tmp_path),
+        SETTINGS,
+        provider(citing_advisor()),
+        question="IRA limit?",
+        run_dir=run_dir,
+    )
+    assert got == run_dir and (run_dir / "stage5-decide/manifest.json").exists()
+    assert [p.name for p in tmp_path.iterdir()] == [run_dir.name]

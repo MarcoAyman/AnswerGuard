@@ -108,8 +108,12 @@ def run(
     provider: Provider,
     question: str | None = None,
     all_questions: bool = False,
+    run_dir: Path | None = None,
 ) -> Path:
-    run_dir, root = new_run_dir(paths.runs, kind), paths.root
+    """`run_dir`: an empty folder from new_run_dir(), made by a caller that needs the run id before the run starts
+    (the console's POST /api/ask). By default a new one is made here."""
+    run_dir = run_dir if run_dir is not None else new_run_dir(paths.runs, kind)
+    root = paths.root
 
     # Stage 0: load and validate the data, keep copies in the run.
     with stage(run_dir, 0, root, [paths.rules, paths.conversations]) as st:
