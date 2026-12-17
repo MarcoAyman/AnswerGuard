@@ -31,6 +31,13 @@ def test_messages_fill_the_slots_in_order():
     ]
 
 
+def test_a_slot_name_inside_a_value_stays_literal():
+    """All slots fill in one pass: a client question that contains "{{answer}}" is never filled with the answer."""
+    user = load("judge").messages(excerpts="E", question="What does {{answer}} mean?", answer="THE ANSWER")[1]
+    assert "What does {{answer}} mean?" in user["content"]
+    assert user["content"].count("THE ANSWER") == 1
+
+
 def test_the_sha_covers_both_files():
     base = Prompt("S", "U")
     assert base.sha != Prompt("S2", "U").sha and base.sha != Prompt("S", "U2").sha

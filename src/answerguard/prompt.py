@@ -5,6 +5,7 @@ files, and it is what the stage manifests record as prompt_sha."""
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,8 +27,7 @@ class Prompt:
         return sha256_text(self.system + "\0" + self.user)
 
     def messages(self, **slots: str) -> list[dict[str, str]]:
-        """[system, user], with each {{name}} in the user template replaced by slots[name], in the order given."""
-        user = self.user
-        for name, value in slots.items():
-            user = user.replace("{{" + name + "}}", value)
+        """[system, user], with each {{name}} in the user template replaced by slots[name]. All slots fill in one
+        pass, so a value that contains "{{answer}}" (a client question, say) stays literal and is never filled."""
+        user = re.sub(r"{{(\w+)}}", lambda m: slots.get(m[1], m[0]), self.user)
         return [{"role": "system", "content": self.system}, {"role": "user", "content": user}]

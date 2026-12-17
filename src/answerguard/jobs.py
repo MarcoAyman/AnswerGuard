@@ -80,7 +80,11 @@ class Jobs:
             started = datetime.now(UTC).isoformat(timespec="seconds")
             job = Job(new_run_dir(self.paths.runs, "ask"), question, choice, started)
             job.thread = threading.Thread(target=self._work, args=(job,), name=f"ask-{job.run_dir.name}", daemon=True)
-            job.thread.start()  # first: a thread that cannot start must not become the live job
+            try:
+                job.thread.start()  # first: a thread that cannot start must not become the live job
+            except RuntimeError:
+                job.run_dir.rmdir()  # still empty: nothing ran, so no failed run is left to list
+                raise
             self.job = job
             return job.run_dir.name
 

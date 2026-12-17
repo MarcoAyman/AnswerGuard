@@ -72,6 +72,18 @@ def test_a_newer_example_sorts_among_the_runs_by_its_id(tmp_path):
     ]
 
 
+def test_runs_started_in_the_same_second_sort_by_their_number(tmp_path):
+    runs = tmp_path / "runs"
+    for name in ("20261216-100000_ask", "20261216-100000-2_ask", "20261216-100000-10_ask", "20261216-090000_ask"):
+        (runs / name).mkdir(parents=True)
+    assert [r.id for r in run_refs(runs)] == [
+        "20261216-100000-10_ask",
+        "20261216-100000-2_ask",
+        "20261216-100000_ask",
+        "20261216-090000_ask",
+    ]
+
+
 def test_the_example_is_listed_once_when_runs_holds_its_original(tmp_path):
     runs = tmp_path / "runs"
     (runs / "20261215-090000_eval").mkdir(parents=True)

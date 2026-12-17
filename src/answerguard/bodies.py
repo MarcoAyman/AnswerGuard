@@ -70,7 +70,14 @@ def run_refs(runs_root: Path, example: Path | None = None) -> list[RunRef]:
             refs = [RunRef(r.id, r.dir, True) if r.id == ex_id else r for r in refs]
         else:
             refs.append(RunRef(ex_id, example, True))
-    return sorted(refs, key=lambda r: r.id, reverse=True)
+    return sorted(refs, key=_newest_first, reverse=True)
+
+
+def _newest_first(ref: RunRef) -> tuple[str, int]:
+    """Sort key: the id's timestamp, then its same-second number (X_ask is 1, then X-2_ask, X-10_ask), so a plain
+    string sort never puts X-10 before X-2."""
+    m = re.match(r"\d{8}-\d{6}-(\d+)_", ref.id)
+    return ref.id[:15], int(m[1]) if m else 1
 
 
 def kind_of(ref: RunRef) -> str:

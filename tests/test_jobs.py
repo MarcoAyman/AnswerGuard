@@ -149,3 +149,4 @@ def test_a_thread_that_cannot_start_leaves_no_live_job(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError):
         jobs.start("q", "ollama")
     assert jobs.job is None and jobs.live() is None
+    assert list(jobs.paths.runs.glob("*_ask")) == []  # the empty run folder is removed, not listed as failed
