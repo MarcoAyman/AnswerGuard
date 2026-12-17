@@ -1,0 +1,10 @@
+.skip {
+  position: absolute; left: var(--space-3); top: var(--space-3); z-index: 10;
+  padding: var(--space-2) var(--space-4); border: 1px solid var(--text); border-radius: var(--radius);
+  background: var(--surface); font-weight: 600; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+.main { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter) var(--space-8); }
+.main:focus { outline: none; }
+.placeholder { padding-top: var(--space-7); }

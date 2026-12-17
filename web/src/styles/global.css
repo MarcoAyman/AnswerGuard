@@ -11,7 +11,6 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 400 var(--fs-body)/1.55 var(--font-ui);
-  font-feature-settings: 'tnum' 1;
   overflow-wrap: anywhere;
   caret-color: var(--accent);
   -webkit-font-smoothing: antialiased;

@@ -1,0 +1,22 @@
+.stamp {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  border: 3px double currentColor; border-radius: var(--radius);
+  font-family: var(--font-display); font-weight: 600; line-height: 1; text-align: center; white-space: nowrap;
+  letter-spacing: 0.16em; padding: 5px 10px 4px; font-size: 12.5px;
+}
+.stamp[data-verdict='delivered'] { color: var(--pass); }
+.stamp[data-verdict='blocked'] { color: var(--block); }
+.stamp[data-size='lg'] {
+  font-size: 30px; letter-spacing: 0.18em; padding: 14px 22px 12px 20px; border-width: 6px; gap: var(--space-3);
+  rotate: -2deg;
+}
+.stamp[data-size='lg'] svg { stroke-width: 1.75; }
+/* Lands once, from 1.06 to 1 with no bounce (spec section 4, Motion). */
+.stamp[data-land='true'] { animation: land var(--stamp-ms) var(--ui-ease) 1 both; }
+@keyframes land {
+  from { scale: 1.06; opacity: 0.35; }
+  to { scale: 1; opacity: 1; }
+}
+@media (max-width: 719px) {
+  .stamp[data-size='lg'] { font-size: 24px; padding: 12px 16px 10px; border-width: 5px; }
+}

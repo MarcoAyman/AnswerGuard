@@ -40,7 +40,9 @@ async function getJson<T>(f: Fetch, url: string): Promise<T> {
  * index.html for every path) means static mode, described by data/meta.json. */
 export async function detectMode(f: Fetch, base: string): Promise<Mode> {
   try {
-    const res = await f('/api/health', { headers: ACCEPT });
+    // '*/*' lets a static host that falls back to index.html answer 200 with HTML (read as static below) rather
+    // than 404, which the browser would log as a console error.
+    const res = await f('/api/health', { headers: { Accept: 'application/json, */*;q=0.1' } });
     if (res.ok && (res.headers.get('content-type') ?? '').includes('application/json')) {
       const body = (await res.json()) as Partial<HealthBody>;
       if (body.ok === true) return { kind: 'live', version: String(body.version ?? '') };

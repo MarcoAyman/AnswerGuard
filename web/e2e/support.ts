@@ -1,0 +1,44 @@
+import { expect, type Page, type TestInfo } from '@playwright/test';
+
+/** Console errors and uncaught page errors of one page; start watching before page.goto. */
+export function watchErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+/** Opens a hash route of the static build and waits until the snapshot's data is on screen. */
+export async function open(page: Page, hash: string): Promise<string[]> {
+  const errors = watchErrors(page);
+  await page.goto(`./${hash}`);
+  await expect(page.getByTestId('static-banner')).toBeVisible();
+  return errors;
+}
+
+export async function expectNoHorizontalScroll(page: Page): Promise<void> {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
+  await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${name}.png`, fullPage: true });
+}
+
+/** Counts requestAnimationFrame calls from page load on; read with rafCount(). */
+export async function countFrames(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __raf: number };
+    w.__raf = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (cb) => {
+      w.__raf += 1;
+      return raf(cb);
+    };
+  });
+}
+
+export const rafCount = (page: Page): Promise<number> =>
+  page.evaluate(() => (window as unknown as { __raf: number }).__raf);
