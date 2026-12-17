@@ -30,7 +30,8 @@
 .labels[data-mode='above'] .foot[data-station='gate'] { transform: translate(8px, 10px); }
 .labels[data-mode='above'] .foot[data-station='comb'] { transform: translate(-86%, 6px); }
 .labels[data-mode='above'] .foot[data-station='dials'] { transform: translate(-50%, 6px); }
-.labels[data-mode='beside'] .label { transform: translate(-100%, -50%); padding-bottom: 3px; }
+/* Tall insets: a tidy column of labels down the left edge, each level with its machine; readouts down the right. */
+.labels[data-mode='beside'] .label { left: var(--space-3) !important; transform: translate(0, -50%); padding-bottom: 3px; }
 .labels[data-mode='beside'] .foot { left: auto !important; right: var(--space-3); transform: translate(0, -50%); }
 .labels[data-mode='beside'] .foot[data-latest='false'] { display: none; }
 .labels[data-mode='beside'] .readout li { justify-content: flex-end; }
@@ -114,7 +115,7 @@
   .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 719px) {
-  .inset { aspect-ratio: 4 / 5; }
+  .inset { aspect-ratio: 2 / 3; }
   .legend { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .legendItem { padding: var(--space-3) 0; }
   .label { font-size: 11px; letter-spacing: 0.08em; }

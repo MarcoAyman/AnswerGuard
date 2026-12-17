@@ -373,14 +373,14 @@ function slipX(phase: ReplayPhase, gate: SceneState['gate'] | null): number {
  * up, so every machine stays large and clear of the next. */
 function viewFor(aspect: number): { wide: boolean; dir: Vector3; target: Vector3; fov: number; fit: { x: number; top: number; bottom: number } } {
   const wide = aspect >= 1.2;
-  const azimuth = ((wide ? 33 : 67) * Math.PI) / 180;
+  const azimuth = ((wide ? 33 : 72) * Math.PI) / 180;
   const elevation = ((wide ? 27 : 50) * Math.PI) / 180;
   return {
     wide,
     dir: new Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation)),
     target: new Vector3((RAIL.from + RAIL.to) / 2, 0.6, 0),
     fov: wide ? 18 : 24,
-    fit: wide ? { x: 0.93, top: 0.84, bottom: 0.78 } : { x: 0.9, top: 0.9, bottom: 0.56 },
+    fit: wide ? { x: 0.93, top: 0.84, bottom: 0.78 } : { x: 0.9, top: 0.92, bottom: 0.66 },
   };
 }
 
