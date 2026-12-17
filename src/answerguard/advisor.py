@@ -6,7 +6,7 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict, Field
 
 from answerguard.corpus import normalize
-from answerguard.llm import ChatModel, chat_json
+from answerguard.llm import ChatModel, OnCall, chat_json
 from answerguard.models import AdvisorAnswer, Quote, Rule
 from answerguard.prompt import Prompt
 
@@ -35,10 +35,12 @@ def render_messages(prompt: Prompt, question: str, rules: list[Rule]) -> list[di
     return prompt.messages(excerpts=render_excerpts(rules), question=question)
 
 
-def advise(question: str, rules: list[Rule], llm: ChatModel, prompt: Prompt) -> AdvisorAnswer:
+def advise(
+    question: str, rules: list[Rule], llm: ChatModel, prompt: Prompt, on_call: OnCall | None = None
+) -> AdvisorAnswer:
     if not rules:
         return AdvisorAnswer(text=REFUSAL, out_of_scope=True, source="advisor_llm")
-    reply, _ = chat_json(llm, render_messages(prompt, question, rules), AdvisorReply)
+    reply, _ = chat_json(llm, render_messages(prompt, question, rules), AdvisorReply, on_call)
     if reply.out_of_scope:
         # A refusal skips the citation check, so the model's own text (and citations) never ride along with it.
         return AdvisorAnswer(text=REFUSAL, out_of_scope=True, source="advisor_llm", model=llm.model)

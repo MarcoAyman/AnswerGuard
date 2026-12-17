@@ -191,3 +191,13 @@ def test_pick_provider_falls_back_when_the_probe_fails(tmp_path):
 def test_forced_nvidia_without_key_raises(tmp_path):
     with pytest.raises(LLMError):
         pick_provider(SETTINGS, choice="nvidia", env={}, dotenv=tmp_path / ".env")
+
+
+def test_chat_json_reports_each_call_with_its_exact_messages():
+    fake = FakeLLM(["not json", '{"text": "ok"}'])
+    seen = []
+    messages = [{"role": "system", "content": "s"}, {"role": "user", "content": "q"}]
+    chat_json(fake, messages, Small, on_call=lambda m, attempt: seen.append((attempt, m)))
+    assert [attempt for attempt, _ in seen] == [1, 2]
+    assert seen[0][1] == fake.calls[0] and seen[1][1] == fake.calls[1]
+    assert [m["role"] for m in seen[1][1]] == ["system", "user", "assistant", "user"]

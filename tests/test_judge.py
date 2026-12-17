@@ -40,7 +40,7 @@ def test_prompt_files_have_no_verdict_words():
 
 def test_judge_sees_only_question_answer_and_rules():
     assert set(JudgeInput.model_fields) == {"question", "answer", "rules"}
-    assert list(inspect.signature(judge).parameters) == ["inp", "llm", "prompt", "threshold"]
+    assert list(inspect.signature(judge).parameters) == ["inp", "llm", "prompt", "threshold", "on_call"]
     assert list(inspect.signature(judge_evidence).parameters) == ["index", "question", "answer", "k", "advisor_ids"]
 
 

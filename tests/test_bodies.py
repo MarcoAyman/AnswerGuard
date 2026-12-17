@@ -247,3 +247,12 @@ def test_dataset_body():
     body = dataset_body(Paths.at(ROOT))
     assert (len(body["excerpts"]), len(body["conversations"])) == (23, 15)
     assert body["sources_md"].startswith("# Sources") and body["provenance_md"].startswith("# Provenance")
+
+
+def test_requests_files_are_served_and_integrity_checked(tmp_path):
+    run_dir = ask_run(tmp_path)
+    ref = RunRef(run_dir.name, run_dir)
+    assert {"stage2-advise/requests.jsonl", "stage4-judge/requests.jsonl"} <= set(run_detail(ref)["files"])
+    with (run_dir / "stage2-advise/requests.jsonl").open("a") as f:
+        f.write("\n")
+    assert run_detail(ref)["integrity_failures"] == ["stage2-advise/requests.jsonl"]

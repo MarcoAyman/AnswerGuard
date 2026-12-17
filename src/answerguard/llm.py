@@ -157,14 +157,26 @@ def extract_json(text: str) -> dict:
     raise ValueError("no JSON object found in the reply")
 
 
-def chat_json(llm: ChatModel, messages: list[dict[str, str]], schema: type[T]) -> tuple[T, str]:
-    """Call, extract, validate; on failure one repair call that carries the error, then LLMError (raw kept)."""
+# chat_json's hook: called before each model call with the exact messages and the attempt (1, then 2 for the
+# JSON-repair turn), so a run can record what was sent. Never given headers or keys.
+OnCall = Callable[[list[dict[str, str]], int], None]
+
+
+def chat_json(
+    llm: ChatModel, messages: list[dict[str, str]], schema: type[T], on_call: OnCall | None = None
+) -> tuple[T, str]:
+    """Call, extract, validate; on failure one repair call that carries the error, then LLMError (raw kept).
+    on_call(messages, attempt) runs before each call with exactly the messages sent."""
+    if on_call is not None:
+        on_call(messages, 1)
     raw = llm.chat(messages)
     try:
         return schema.model_validate(extract_json(raw)), raw
     except (ValueError, ValidationError) as exc:
         error = str(exc)[:800]
     repair = [*messages, {"role": "assistant", "content": raw}, {"role": "user", "content": REPAIR.format(error=error)}]
+    if on_call is not None:
+        on_call(repair, 2)
     raw = llm.chat(repair)
     try:
         return schema.model_validate(extract_json(raw)), raw

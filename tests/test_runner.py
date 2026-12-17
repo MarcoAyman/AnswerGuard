@@ -2,10 +2,12 @@ import json
 import re
 import shutil
 
+import httpx
+
 from answerguard import cli
 from answerguard.corpus import load_conversations, load_rules
 from answerguard.judge import judge_evidence
-from answerguard.llm import Provider
+from answerguard.llm import LLMClient, Provider
 from answerguard.manifest import STAGES, read_jsonl
 from answerguard.models import DIMENSIONS, AuditRecord, StageManifest, load_settings, sha256_file
 from answerguard.prompt import Prompt
@@ -180,3 +182,62 @@ def test_each_call_sends_the_system_file_then_the_user_message(tmp_path):
         m = StageManifest.model_validate_json((run_dir / STAGE_DIRS[number] / "manifest.json").read_text())
         assert m.prompt_sha == prompt.sha
         assert {f"prompts/{agent}.system.md", f"prompts/{agent}.user.md"} <= {ref.path for ref in m.inputs}
+
+
+REQUEST_KEYS = {"item_id", "messages", "model", "provider", "attempt"}
+
+
+def test_an_ask_run_records_the_exact_messages_of_every_call(tmp_path):
+    p = provider(citing_advisor())
+    run_dir = run("ask", Paths.at(ROOT, runs=tmp_path), SETTINGS, p, question=CONVS[0].question)
+    for stage, fake in (("stage2-advise", p.advisor), ("stage4-judge", p.judge)):
+        (row,) = read_jsonl(run_dir / stage / "requests.jsonl")
+        assert set(row) == REQUEST_KEYS
+        assert (row["item_id"], row["attempt"], row["model"], row["provider"]) == ("ask-1", 1, fake.model, "fake")
+        assert row["messages"] == fake.calls[0]
+        m = StageManifest.model_validate_json((run_dir / stage / "manifest.json").read_text())
+        ref = next(r for r in m.outputs if r.path == f"{stage}/requests.jsonl")
+        assert ref.sha256 == sha256_file(run_dir / stage / "requests.jsonl") and ref.rows == 1
+
+
+def test_a_json_repair_turn_is_recorded_as_attempt_2(tmp_path):
+    replies = iter(["not json", judge_json()])
+    p = provider(citing_advisor(), judge_reply=lambda messages: next(replies))
+    run_dir = run("ask", Paths.at(ROOT, runs=tmp_path), SETTINGS, p, question=CONVS[0].question)
+    rows = read_jsonl(run_dir / "stage4-judge/requests.jsonl")
+    assert [r["attempt"] for r in rows] == [1, 2]
+    assert rows[1]["messages"][-2] == {"role": "assistant", "content": "not json"}
+    assert rows[1]["messages"][-1]["content"].startswith("Your previous reply could not be used")
+
+
+def test_an_eval_run_records_judge_calls_only(tmp_path):
+    run_dir = run("eval", Paths.at(ROOT, runs=tmp_path), SETTINGS, provider(no_advisor))
+    assert not (run_dir / "stage2-advise/requests.jsonl").exists()
+    rows = read_jsonl(run_dir / "stage4-judge/requests.jsonl")
+    assert [r["item_id"] for r in rows] == [c.id for c in CONVS] and all(r["attempt"] == 1 for r in rows)
+
+
+def test_requests_never_hold_a_key_or_a_header(tmp_path):
+    def handler(request):
+        body = json.loads(request.content)
+        if body["model"] == "m-advisor":
+            rid = prompt_ids(body["messages"])[0]
+            quote = {"rule_id": rid, "text": RULES[rid].text[:60]}
+            content = json.dumps({"text": "Here is what the rule says.", "cited_rule_ids": [rid], "quotes": [quote]})
+        else:
+            content = judge_json()
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}, "finish_reason": "stop"}]})
+
+    def client(model):
+        return LLMClient(
+            base_url="https://llm.test/v1", model=model, api_key="sk-secret-test",
+            transport=httpx.MockTransport(handler), sleep=lambda s: None,
+        )  # fmt: skip
+
+    run_dir = run(
+        "ask", Paths.at(ROOT, runs=tmp_path), SETTINGS, Provider("nvidia", client("m-advisor"), client("m-judge")),
+        question=CONVS[0].question,
+    )  # fmt: skip
+    for stage in ("stage2-advise", "stage4-judge"):
+        text = (run_dir / stage / "requests.jsonl").read_text()
+        assert "sk-secret-test" not in text and "Authorization" not in text and "Bearer" not in text

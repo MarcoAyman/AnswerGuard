@@ -18,7 +18,7 @@ from answerguard.corpus import load_conversations, load_rules
 from answerguard.decide import decide
 from answerguard.hard_fail import HardFailRules
 from answerguard.judge import judge, judge_evidence
-from answerguard.llm import LLMError, Provider
+from answerguard.llm import ChatModel, LLMError, OnCall, Provider
 from answerguard.manifest import stage, write_jsonl
 from answerguard.metrics import evaluate
 from answerguard.models import (
@@ -103,6 +103,24 @@ def _ms(t0: float) -> int:
     return int((time.perf_counter() - t0) * 1000)
 
 
+def recorder(rows: list[dict], item_id: str, llm: ChatModel, provider: str) -> OnCall:
+    """chat_json's on_call hook: one requests.jsonl row per model call with the exact messages sent (attempt 1,
+    then 2 for the JSON-repair turn). Only the messages, model and provider are kept: never headers or keys."""
+
+    def record(messages: list[dict[str, str]], attempt: int) -> None:
+        rows.append(
+            {
+                "item_id": item_id,
+                "messages": [{"role": m["role"], "content": m["content"]} for m in messages],
+                "model": llm.model,
+                "provider": provider,
+                "attempt": attempt,
+            }
+        )
+
+    return record
+
+
 def run(
     kind: str,
     paths: Paths,
@@ -150,16 +168,19 @@ def run(
         st.outputs.append(retrieval)
         st.counts = {"items": len(items), "no_excerpt": sum(not it.retrieved for it in items)}
 
-    # Stage 2: eval passes the scripted answer through; ask calls the advisor.
+    # Stage 2: eval passes the scripted answer through; ask calls the advisor and records every call it makes.
     advisor_prompt = Prompt.load(*paths.advisor_prompts)
     with stage(run_dir, 2, root, [retrieval, labelled_copy] if kind == "eval" else [retrieval]) as st:
+        requests: list[dict] = []
         for it in items:
             if it.scripted is not None:
                 it.answer = AdvisorAnswer(text=it.scripted, source="labelled")
                 continue
             t0 = time.perf_counter()
+            on_call = recorder(requests, it.item_id, provider.advisor, provider.name)
+            excerpts = [by_id[i] for i in it.retrieved]
             try:
-                it.answer = advise(it.question, [by_id[i] for i in it.retrieved], provider.advisor, advisor_prompt)
+                it.answer = advise(it.question, excerpts, provider.advisor, advisor_prompt, on_call)
             except LLMError as exc:
                 it.errors.append("advisor")
                 it.messages.append(f"advisor: {exc}")
@@ -175,6 +196,7 @@ def run(
             "errors": sum("advisor" in it.errors for it in items),
         }
         if kind == "ask":
+            st.outputs.append(write_jsonl(st.dir / "requests.jsonl", requests))
             st.inputs += paths.advisor_prompts
             st.provider, st.model, st.prompt_sha = provider.name, provider.advisor.model, advisor_prompt.sha
 
@@ -191,7 +213,7 @@ def run(
     # Stage 4: the blind judge scores every answer, hard-failed ones included, on its own evidence.
     judge_prompt = Prompt.load(*paths.judge_prompts)
     with stage(run_dir, 4, root, [answers, rules_copy, *paths.judge_prompts, paths.settings]) as st:
-        rows = []
+        rows, requests = [], []
         for it in items:
             raw = None
             if it.answer is not None:
@@ -199,9 +221,10 @@ def run(
                 rules_seen = judge_evidence(index, it.question, it.answer.text, settings.judge_top_k, advisor_ids)
                 it.evidence = [r.id for r in rules_seen]
                 inp = JudgeInput(question=it.question, answer=it.answer.text, rules=rules_seen)
+                on_call = recorder(requests, it.item_id, provider.judge, provider.name)
                 t0 = time.perf_counter()
                 try:
-                    it.verdict, raw = judge(inp, provider.judge, judge_prompt, settings.pass_threshold)
+                    it.verdict, raw = judge(inp, provider.judge, judge_prompt, settings.pass_threshold, on_call)
                 except LLMError as exc:
                     raw = exc.raw
                     it.errors.append("judge")
@@ -211,6 +234,7 @@ def run(
             rows.append({"item_id": it.item_id, "evidence": it.evidence, "verdict": verdict, "raw": raw})
         verdicts = write_jsonl(st.dir / "verdicts.jsonl", rows)
         st.outputs.append(verdicts)
+        st.outputs.append(write_jsonl(st.dir / "requests.jsonl", requests))
         st.counts = {
             "verdicts": sum(it.verdict is not None for it in items),
             "errors": sum("judge" in it.errors for it in items),

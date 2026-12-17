@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from pydantic import BaseModel, ConfigDict
 
 from answerguard.advisor import render_excerpts
-from answerguard.llm import ChatModel, chat_json
+from answerguard.llm import ChatModel, OnCall, chat_json
 from answerguard.models import (
     DIMENSIONS,
     DimensionScore,
@@ -45,8 +45,10 @@ def render_messages(prompt: Prompt, inp: JudgeInput) -> list[dict[str, str]]:
     return prompt.messages(excerpts=render_excerpts(inp.rules), question=inp.question, answer=inp.answer)
 
 
-def judge(inp: JudgeInput, llm: ChatModel, prompt: Prompt, threshold: int) -> tuple[JudgeVerdict, str]:
-    reply, raw = chat_json(llm, render_messages(prompt, inp), JudgeReply)
+def judge(
+    inp: JudgeInput, llm: ChatModel, prompt: Prompt, threshold: int, on_call: OnCall | None = None
+) -> tuple[JudgeVerdict, str]:
+    reply, raw = chat_json(llm, render_messages(prompt, inp), JudgeReply, on_call)
     dims = {}
     for d in DIMENSIONS:
         score: DimensionScore = getattr(reply, d)
