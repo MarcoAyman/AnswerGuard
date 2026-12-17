@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from answerguard.corpus import normalize
 from answerguard.llm import ChatModel, chat_json
 from answerguard.models import AdvisorAnswer, Quote, Rule
+from answerguard.prompt import Prompt
 
 REFUSAL = (
     "I can't answer that from the SEC, FINRA and IRS material I work from. "
@@ -29,15 +30,15 @@ def render_excerpts(rules: list[Rule]) -> str:
     return "\n\n".join(f"[{r.id}] {r.citation} ({r.source_body}): {r.text}" for r in rules)
 
 
-def render_prompt(template: str, question: str, rules: list[Rule]) -> str:
-    return template.replace("{{excerpts}}", render_excerpts(rules)).replace("{{question}}", question)
+def render_messages(prompt: Prompt, question: str, rules: list[Rule]) -> list[dict[str, str]]:
+    """[system, user]: the fixed system file, then the user template with the excerpts and the question."""
+    return prompt.messages(excerpts=render_excerpts(rules), question=question)
 
 
-def advise(question: str, rules: list[Rule], llm: ChatModel, template: str) -> AdvisorAnswer:
+def advise(question: str, rules: list[Rule], llm: ChatModel, prompt: Prompt) -> AdvisorAnswer:
     if not rules:
         return AdvisorAnswer(text=REFUSAL, out_of_scope=True, source="advisor_llm")
-    messages = [{"role": "user", "content": render_prompt(template, question, rules)}]
-    reply, _ = chat_json(llm, messages, AdvisorReply)
+    reply, _ = chat_json(llm, render_messages(prompt, question, rules), AdvisorReply)
     if reply.out_of_scope:
         # A refusal skips the citation check, so the model's own text (and citations) never ride along with it.
         return AdvisorAnswer(text=REFUSAL, out_of_scope=True, source="advisor_llm", model=llm.model)

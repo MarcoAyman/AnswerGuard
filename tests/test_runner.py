@@ -8,6 +8,7 @@ from answerguard.judge import judge_evidence
 from answerguard.llm import Provider
 from answerguard.manifest import STAGES, read_jsonl
 from answerguard.models import DIMENSIONS, AuditRecord, StageManifest, load_settings, sha256_file
+from answerguard.prompt import Prompt
 from answerguard.retrieve import BM25
 from answerguard.runner import Paths, new_run_dir, run
 from fakes import ROOT, FakeLLM, judge_json
@@ -23,9 +24,17 @@ def no_advisor(messages):
     raise AssertionError("an eval run must not call the advisor")
 
 
+ADVISOR = Prompt.load(ROOT / "prompts/advisor.system.md", ROOT / "prompts/advisor.user.md")
+JUDGE = Prompt.load(ROOT / "prompts/judge.system.md", ROOT / "prompts/judge.user.md")
+
+
+def user_text(messages) -> str:
+    return next(m["content"] for m in messages if m["role"] == "user")
+
+
 def citing_advisor(quote_ok: bool = True):
     def reply(messages):
-        rid = re.search(r"^\[([A-Z0-9-]+)\]", messages[0]["content"], re.M).group(1)
+        rid = re.search(r"^\[([A-Z0-9-]+)\]", user_text(messages), re.M).group(1)
         quote = RULES[rid].text[:60] if quote_ok else "a sentence that is not in the excerpt"
         body = {"text": "Here is what the rule says.", "cited_rule_ids": [rid], "out_of_scope": False}
         return json.dumps(body | {"quotes": [{"rule_id": rid, "text": quote}]})
@@ -60,7 +69,7 @@ def test_eval_run_end_to_end(tmp_path):
 
 
 def prompt_ids(messages) -> list[str]:
-    return re.findall(r"^\[([A-Z0-9-]+)\]", messages[0]["content"], re.M)
+    return re.findall(r"^\[([A-Z0-9-]+)\]", user_text(messages), re.M)
 
 
 def manifest_inputs(run_dir, number):
@@ -157,3 +166,17 @@ def test_run_writes_into_a_run_dir_made_before_it_starts(tmp_path):
     )
     assert got == run_dir and (run_dir / "stage5-decide/manifest.json").exists()
     assert [p.name for p in tmp_path.iterdir()] == [run_dir.name]
+
+
+def test_each_call_sends_the_system_file_then_the_user_message(tmp_path):
+    p = provider(citing_advisor())
+    run_dir = run("ask", Paths.at(ROOT, runs=tmp_path), SETTINGS, p, question=CONVS[0].question)
+    for fake, prompt in ((p.advisor, ADVISOR), (p.judge, JUDGE)):
+        (messages,) = fake.calls
+        assert [m["role"] for m in messages] == ["system", "user"]
+        assert messages[0]["content"] == prompt.system and "{{" not in messages[1]["content"]
+        assert CONVS[0].question in messages[1]["content"]
+    for number, prompt, agent in ((2, ADVISOR, "advisor"), (4, JUDGE, "judge")):
+        m = StageManifest.model_validate_json((run_dir / STAGE_DIRS[number] / "manifest.json").read_text())
+        assert m.prompt_sha == prompt.sha
+        assert {f"prompts/{agent}.system.md", f"prompts/{agent}.user.md"} <= {ref.path for ref in m.inputs}

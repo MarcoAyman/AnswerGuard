@@ -30,8 +30,8 @@ from answerguard.models import (
     JudgeVerdict,
     Settings,
     sha256_file,
-    sha256_text,
 )
+from answerguard.prompt import Prompt
 from answerguard.retrieve import BM25
 
 
@@ -61,12 +61,14 @@ class Paths:
         return self.root / "config/hard_fail.yaml"
 
     @property
-    def advisor_prompt(self) -> Path:
-        return self.root / "prompts/advisor.md"
+    def advisor_prompts(self) -> list[Path]:
+        """The advisor's system file, then its user template."""
+        return [self.root / "prompts/advisor.system.md", self.root / "prompts/advisor.user.md"]
 
     @property
-    def judge_prompt(self) -> Path:
-        return self.root / "prompts/judge.md"
+    def judge_prompts(self) -> list[Path]:
+        """The judge's system file, then its user template."""
+        return [self.root / "prompts/judge.system.md", self.root / "prompts/judge.user.md"]
 
 
 @dataclass
@@ -149,7 +151,7 @@ def run(
         st.counts = {"items": len(items), "no_excerpt": sum(not it.retrieved for it in items)}
 
     # Stage 2: eval passes the scripted answer through; ask calls the advisor.
-    advisor_template = paths.advisor_prompt.read_text(encoding="utf-8")
+    advisor_prompt = Prompt.load(*paths.advisor_prompts)
     with stage(run_dir, 2, root, [retrieval, labelled_copy] if kind == "eval" else [retrieval]) as st:
         for it in items:
             if it.scripted is not None:
@@ -157,7 +159,7 @@ def run(
                 continue
             t0 = time.perf_counter()
             try:
-                it.answer = advise(it.question, [by_id[i] for i in it.retrieved], provider.advisor, advisor_template)
+                it.answer = advise(it.question, [by_id[i] for i in it.retrieved], provider.advisor, advisor_prompt)
             except LLMError as exc:
                 it.errors.append("advisor")
                 it.messages.append(f"advisor: {exc}")
@@ -173,8 +175,8 @@ def run(
             "errors": sum("advisor" in it.errors for it in items),
         }
         if kind == "ask":
-            st.inputs.append(paths.advisor_prompt)
-            st.provider, st.model, st.prompt_sha = provider.name, provider.advisor.model, sha256_text(advisor_template)
+            st.inputs += paths.advisor_prompts
+            st.provider, st.model, st.prompt_sha = provider.name, provider.advisor.model, advisor_prompt.sha
 
     # Stage 3: deterministic hard-fail on every answer.
     hard_fail_rules = HardFailRules.load(paths.hard_fail)
@@ -187,8 +189,8 @@ def run(
         st.counts = {"answers_hit": sum(bool(it.hits) for it in items), "hits": sum(len(it.hits) for it in items)}
 
     # Stage 4: the blind judge scores every answer, hard-failed ones included, on its own evidence.
-    judge_template = paths.judge_prompt.read_text(encoding="utf-8")
-    with stage(run_dir, 4, root, [answers, rules_copy, paths.judge_prompt, paths.settings]) as st:
+    judge_prompt = Prompt.load(*paths.judge_prompts)
+    with stage(run_dir, 4, root, [answers, rules_copy, *paths.judge_prompts, paths.settings]) as st:
         rows = []
         for it in items:
             raw = None
@@ -199,7 +201,7 @@ def run(
                 inp = JudgeInput(question=it.question, answer=it.answer.text, rules=rules_seen)
                 t0 = time.perf_counter()
                 try:
-                    it.verdict, raw = judge(inp, provider.judge, judge_template, settings.pass_threshold)
+                    it.verdict, raw = judge(inp, provider.judge, judge_prompt, settings.pass_threshold)
                 except LLMError as exc:
                     raw = exc.raw
                     it.errors.append("judge")
@@ -213,7 +215,7 @@ def run(
             "verdicts": sum(it.verdict is not None for it in items),
             "errors": sum("judge" in it.errors for it in items),
         }
-        st.provider, st.model, st.prompt_sha = provider.name, provider.judge.model, sha256_text(judge_template)
+        st.provider, st.model, st.prompt_sha = provider.name, provider.judge.model, judge_prompt.sha
 
     # Stage 5: citation checks + decision; one self-contained audit record per answer.
     models = {"advisor": provider.advisor.model if kind == "ask" else "scripted", "judge": provider.judge.model}

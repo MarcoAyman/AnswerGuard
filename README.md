@@ -142,7 +142,7 @@ The dashboard reads `runs/` and the committed `docs/results/example_run/`:
 
 ```
 config/             settings.yaml (provider profiles, threshold, top-k), hard_fail.yaml, ollama/ (32k Modelfiles)
-prompts/            advisor.md, judge.md
+prompts/            advisor.system.md, advisor.user.md, judge.system.md, judge.user.md
 data/rules/         rules.jsonl (generated), sources.yaml, SOURCES.md
 data/conversations/ labelled.jsonl, PROVENANCE.md
 src/answerguard/    models, corpus, retrieve, llm, advisor, hard_fail, judge, decide, metrics, manifest,

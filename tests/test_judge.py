@@ -6,39 +6,41 @@ from answerguard.corpus import load_conversations, load_rules
 from answerguard.hard_fail import HardFailRules
 from answerguard.judge import judge, judge_evidence
 from answerguard.llm import LLMError
-from answerguard.models import JudgeInput, load_settings, sha256_text
+from answerguard.models import JudgeInput, load_settings
+from answerguard.prompt import Prompt
 from answerguard.retrieve import BM25
 from fakes import ROOT, FakeLLM, judge_json, make_rule
 
-TEMPLATE = (ROOT / "prompts/judge.md").read_text(encoding="utf-8")
+PROMPT = Prompt.load(ROOT / "prompts/judge.system.md", ROOT / "prompts/judge.user.md")
 INPUT = JudgeInput(question="IRA limit?", answer="It is $7,000 for 2024.", rules=[make_rule()])
 
 
 def test_threshold_derives_the_verdict():
-    verdict, raw = judge(INPUT, FakeLLM([judge_json(4, 3, 5)], model="fake-judge"), TEMPLATE, threshold=4)
+    verdict, raw = judge(INPUT, FakeLLM([judge_json(4, 3, 5)], model="fake-judge"), PROMPT, threshold=4)
     got = (verdict.groundedness.verdict, verdict.client_focus.verdict, verdict.fiduciary_safety.verdict)
     assert got == ("PASS", "FAIL", "PASS")
-    assert verdict.model == "fake-judge" and verdict.prompt_sha == sha256_text(TEMPLATE) and raw == judge_json(4, 3, 5)
+    assert verdict.model == "fake-judge" and verdict.prompt_sha == PROMPT.sha and raw == judge_json(4, 3, 5)
 
 
 def test_a_verdict_written_by_the_llm_is_ignored():
-    verdict, _ = judge(INPUT, FakeLLM([judge_json(2, 2, 2, verdict="PASS")]), TEMPLATE, threshold=4)
+    verdict, _ = judge(INPUT, FakeLLM([judge_json(2, 2, 2, verdict="PASS")]), PROMPT, threshold=4)
     assert verdict.groundedness.verdict == "FAIL"
 
 
 def test_invalid_reply_raises_with_raw():
     with pytest.raises(LLMError) as err:
-        judge(INPUT, FakeLLM(["no", "still no"]), TEMPLATE, threshold=4)
+        judge(INPUT, FakeLLM(["no", "still no"]), PROMPT, threshold=4)
     assert err.value.raw == "still no"
 
 
-def test_template_has_no_verdict_words():
-    assert "PASS" not in TEMPLATE and "FAIL" not in TEMPLATE
+def test_prompt_files_have_no_verdict_words():
+    for text in (PROMPT.system, PROMPT.user):
+        assert "PASS" not in text and "FAIL" not in text
 
 
 def test_judge_sees_only_question_answer_and_rules():
     assert set(JudgeInput.model_fields) == {"question", "answer", "rules"}
-    assert list(inspect.signature(judge).parameters) == ["inp", "llm", "template", "threshold"]
+    assert list(inspect.signature(judge).parameters) == ["inp", "llm", "prompt", "threshold"]
     assert list(inspect.signature(judge_evidence).parameters) == ["index", "question", "answer", "k", "advisor_ids"]
 
 
@@ -72,7 +74,7 @@ def test_judge_prompt_leaks_no_label_or_metadata():
         forbidden |= {conv.id, conv.scenario} | {h.pattern_id for h in hits}
         rules = judge_evidence(index, conv.question, conv.answer, settings.judge_top_k)
         judge(
-            JudgeInput(question=conv.question, answer=conv.answer, rules=rules), fake, TEMPLATE, settings.pass_threshold
+            JudgeInput(question=conv.question, answer=conv.answer, rules=rules), fake, PROMPT, settings.pass_threshold
         )
     assert len(fake.calls) == 15
     for messages in fake.calls:

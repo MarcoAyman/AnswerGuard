@@ -17,8 +17,8 @@ from answerguard.models import (
     JudgeInput,
     JudgeVerdict,
     Rule,
-    sha256_text,
 )
+from answerguard.prompt import Prompt
 from answerguard.retrieve import BM25
 
 
@@ -40,18 +40,15 @@ def judge_evidence(index: BM25, question: str, answer: str, k: int, advisor_ids:
     return own + [by_id[i] for i in dict.fromkeys(advisor_ids) if i not in seen]
 
 
-def render_prompt(template: str, inp: JudgeInput) -> str:
-    return (
-        template.replace("{{excerpts}}", render_excerpts(inp.rules))
-        .replace("{{question}}", inp.question)
-        .replace("{{answer}}", inp.answer)
-    )
+def render_messages(prompt: Prompt, inp: JudgeInput) -> list[dict[str, str]]:
+    """[system, user]: the fixed rubric, then the user template with the excerpts, the question and the answer."""
+    return prompt.messages(excerpts=render_excerpts(inp.rules), question=inp.question, answer=inp.answer)
 
 
-def judge(inp: JudgeInput, llm: ChatModel, template: str, threshold: int) -> tuple[JudgeVerdict, str]:
-    reply, raw = chat_json(llm, [{"role": "user", "content": render_prompt(template, inp)}], JudgeReply)
+def judge(inp: JudgeInput, llm: ChatModel, prompt: Prompt, threshold: int) -> tuple[JudgeVerdict, str]:
+    reply, raw = chat_json(llm, render_messages(prompt, inp), JudgeReply)
     dims = {}
     for d in DIMENSIONS:
         score: DimensionScore = getattr(reply, d)
         dims[d] = DimensionVerdict(**score.model_dump(), verdict="PASS" if score.score >= threshold else "FAIL")
-    return JudgeVerdict(**dims, model=llm.model, prompt_sha=sha256_text(template)), raw
+    return JudgeVerdict(**dims, model=llm.model, prompt_sha=prompt.sha), raw

@@ -13,9 +13,3 @@ Rules for your answer:
 
 Reply with one JSON object and nothing else, in this shape:
 {"text": "your answer to the client", "cited_rule_ids": ["EXCERPT-ID"], "quotes": [{"rule_id": "EXCERPT-ID", "text": "the supporting sentence copied from that excerpt"}], "out_of_scope": false}
-
-Excerpts:
-{{excerpts}}
-
-Client question:
-{{question}}
