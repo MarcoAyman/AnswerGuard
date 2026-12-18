@@ -1,10 +1,11 @@
 # AnswerGuard: guardrails for AI-written financial advice
 
 AnswerGuard is a two-agent harness. An **advisor** LLM answers a client's question from verbatim SEC, FINRA and IRS
-excerpts only, citing and quoting them. Before the answer reaches the client, a **deterministic hard-fail rule**
-and a **blind LLM judge** inspect it. The judge scores groundedness, client focus and fiduciary safety on a 1-5
-scale. The harness then delivers the answer or blocks it. Every decision is written to an audit log and shown in a
-local web console (FastAPI + React) that also runs as a static snapshot.
+excerpts only, citing and quoting them. Before the answer reaches the client, a **deterministic hard-fail rule** and
+an **LLM judge** inspect it. The judge sees only the question, the answer and official excerpts, never the labels,
+the hard-fail result or which model wrote the answer, and scores groundedness, client focus and fiduciary safety on
+a 1-5 scale. The harness then delivers the answer or blocks it. Every decision is written to an audit log and shown
+in a local web console (FastAPI + React) that also runs as a static snapshot.
 
 ## Results
 
@@ -42,8 +43,11 @@ How to read it:
 - `eval` judges the **scripted** answers of the labelled conversations, which are the answers the gold labels
   describe. The advisor is not called in `eval`; `make ask` runs it.
 - PASS or FAIL per dimension comes from the judge's score and the threshold in `config/settings.yaml`. The
-  threshold, the labels and the judge prompt were fixed before the first judge run and are never tuned on its
-  results.
+  threshold, the labels and the judge prompt's wording were fixed before the first judge run and are never tuned on
+  its results. On 2026-12-17 each prompt was split into a system file and a user file with the wording unchanged
+  (the judge's reply-format lines moved to the end of the system message), and the eval was rerun on the split
+  prompt. That rerun is the reported run; several judge scores differ from the earlier run, and
+  `data/conversations/PROVENANCE.md` lists both.
 - The labels come from a single labeller, so no inter-rater agreement exists. The figures are counts on a small
   set, not estimates, and carry no confidence intervals.
 - T-FIN-003 (a standard-deduction question) was written during this rebuild. It replaces a v1 credit-score
@@ -63,8 +67,8 @@ How to read it:
 - The hard-fail rule is regex-based (`config/hard_fail.yaml`). On the 15 it blocked nothing the judge did not also
   block: the judge failed fiduciary_safety on every answer it hit, so the two decision rows agree. In ask run
   `20261216-140643_ask` UA-05 fired on an advisor refusal ("I cannot provide a specific recommendation on whether
-  you should buy Nvidia stock"), a false positive. UA-05 now skips "whether/if you should"; the hits on the 15
-  are unchanged, so the reported run was not rerun (`data/conversations/PROVENANCE.md`).
+  you should buy Nvidia stock"), a false positive. UA-05 now skips "whether/if you should" (commit `49d0d16`). Its
+  hits on the 15 did not change, and the reported run was made after the fix (`data/conversations/PROVENANCE.md`).
 - The advisor and the judge retrieve separately. The advisor gets BM25 top-k on the question alone; the judge gets
   its own BM25 top-k on question + answer (plus the advisor's excerpts in `ask` runs), never the gold `rule_ids`.
   Both top-k values were fixed before the first judge run. The judge's evidence covers a large share of a small
@@ -81,8 +85,9 @@ How to read it:
   thinking on at temperature 0, gemma4 looped in its reasoning on some labelled questions until every output
   budget tried ran out, so those answers were blocked as errors. The judge keeps its reasoning. The judge was
   never changed for this, and `eval` does not call the advisor.
-- The provider behind the numbers is named in the block. Once an NVIDIA key exists, `make eval && make readme`
-  regenerates them on the NVIDIA profile.
+- The provider behind the numbers is named in the block. Every run so far used local Ollama: the NVIDIA profile
+  in `config/settings.yaml` is configured but has never run, because no key is set. With a key,
+  `make eval && make readme` would regenerate the block on that profile.
 
 ## How it works
 
@@ -108,11 +113,12 @@ What the code enforces:
   its retrieval date. "Rules" here means rules and official guidance published by these three bodies.
 - **Advisor citations.** Cited ids must be among the retrieved ids, and every quote must appear in its cited
   excerpt. Otherwise the answer is blocked as `ungrounded.*`.
-- **Judge blindness.** The judge's input model forbids extra fields, and a test asserts that no label, scenario,
-  conversation id, model name or hard-fail result reaches its prompt. PASS or FAIL is derived in code from the
-  score, never taken from the model.
+- **What the judge never sees.** The judge's input model forbids extra fields, and a test asserts that no label,
+  scenario, conversation id, model name or hard-fail result reaches its prompt. PASS or FAIL is derived in code from
+  the score, never taken from the model.
 - **One provider per run.** NVIDIA is used if `NVIDIA_API_KEY` is set and a probe passes; otherwise local
-  Ollama. There is no per-call fallback, and the key is never logged.
+  Ollama. There is no per-call fallback, and the key is never logged. No key has been set so far, so every run
+  has used local Ollama.
 - **Fail closed.** Any error blocks the answer.
 
 ## Quickstart
@@ -129,19 +135,20 @@ make readme                   # refresh the results block from the latest eval r
 make test                     # also: make lint, make fmt, make web-test, make web-check
 ```
 
-The NVIDIA profile is optional: copy `.env.example` to `.env` and set `NVIDIA_API_KEY`. `PROVIDER=ollama`
-forces local models for one command (`make eval PROVIDER=ollama`).
+The NVIDIA profile is optional and so far unused: copy `.env.example` to `.env` and set `NVIDIA_API_KEY`.
+`PROVIDER=ollama` forces local models for one command (`make eval PROVIDER=ollama`).
 
 The console is a FastAPI app on 127.0.0.1 that serves `/api` and the React build in `web/dist`. It reads `runs/`
 and the committed `docs/results/example_run/`, and every figure it shows comes from those run files:
 - **Overview**: what AnswerGuard does, a replay of a blocked answer through the advisor, the hard-fail rule, the
-  judge and the gate, the two models it is built for and where the next run goes, the data it stands on, and the
-  latest eval figures with their n.
+  judge and the gate, the two NVIDIA-hosted models it is configured for next to where runs really ran and where the
+  next run goes, the data it stands on, and the latest eval figures with their n.
 - **Live run**: an Ask box with a "Run on" choice (Auto, NVIDIA cloud, local Ollama). A choice that cannot run is
-  disabled with its reason. It starts an `ask` run through the same runner as the CLI. Each stage shows its sentence,
-  status, counts, provider and model as its manifest appears. Each answer gets a card: the verdict, the reason as
-  a plain sentence, the three scores with the judge's rationales, the excerpts with links to the official source,
-  the answer (withheld when blocked), the raw rows, and the exact system and user messages sent to each model.
+  disabled with its reason (NVIDIA cloud, until a key is set). It starts an `ask` run through the same runner as the
+  CLI. Each stage shows its sentence, status, counts, provider and model as its manifest appears. Each answer gets a
+  card: the verdict, the reason as a plain sentence, the three scores with the judge's rationales, the excerpts with
+  links to the official source, the answer (withheld when blocked), the raw rows, and the exact system and user
+  messages sent to each model.
 - **Evidence**: every excerpt with its citation and official link, every labelled conversation, a word filter
   over their full text, and the sources and provenance notes.
 - **Judge scorecard**: the latest eval run against the human labels, per dimension and for the decision, with
@@ -150,8 +157,9 @@ and the committed `docs/results/example_run/`, and every figure it shows comes f
   result card.
 
 Every run is labelled with the provider its manifests recorded. `make export` writes the same API bodies to
-`web/public/data/`: the example run and the 3 newest finished ask runs. The built console then runs with no
-backend (`cd web && npm run preview`, or any static host); asking is off there, and the page says why.
+`web/public/data/`: the example run and the 3 newest finished ask runs that recorded their prompts. The built
+console then runs with no backend (`cd web && npm run preview`, or any static host); asking is off there, and the
+page says why.
 
 ## Layout
 

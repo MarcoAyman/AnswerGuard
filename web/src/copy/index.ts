@@ -268,7 +268,7 @@ export const REASON_SHORT: Readonly<Record<string, string>> = {
 };
 
 /** Sentences behind the reason-code table in model/reasons.ts. Hard-fail sentences say what the rule treats the
- * phrase as, never more: the one real 'you should buy' hit was a refusal (see the plan, Recorded verification). */
+ * phrase as, never more: the one real 'you should buy' hit was a refusal (ask run 20261216-140643_ask, README). */
 export const reason = {
   guaranteedReturn: (span: string): string =>
     `Blocked. The answer says '${span}'. The hard-fail rule treats that as a promise about returns, which no adviser may make.`,

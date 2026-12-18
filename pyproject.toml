@@ -1,7 +1,7 @@
 [project]
 name = "answerguard"
 version = "2.0.0"
-description = "Guardrails for AI-written financial advice: advisor LLM, hard-fail rule and blind LLM judge"
+description = "Guardrails for AI-written financial advice: an advisor LLM, a regex hard-fail rule and an LLM judge that never sees the labels"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11,<3.12"

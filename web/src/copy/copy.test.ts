@@ -47,7 +47,7 @@ describe('every sentence from spec section 3, verbatim', () => {
   });
 });
 
-describe('reason sentences (checked against real rows: see the plan, Recorded verification)', () => {
+describe('reason sentences (checked against real run rows)', () => {
   it('attribute a hard-fail block to the rule, quoting the span', () => {
     expect(c.reason.unlicensedAdvice("here's exactly what you should do")).toBe(
       "Blocked. The answer says 'here's exactly what you should do'. The hard-fail rule treats that as personal " +
@@ -72,7 +72,7 @@ describe('tone', () => {
     expect(strings.filter((s) => s.includes('BM25'))).toEqual([]);
     expect(strings.filter((s) => /kappa/i.test(s) && !s.includes("Cohen's kappa"))).toEqual([]);
   });
-  it('the blind sentence is the one verified in the plan', () => {
+  it('the blind sentence names what the judge sees and never sees', () => {
     expect(c.copy.judgeBlind).toBe(
       "The judge works blind. It sees only the question, the answer and the official excerpts a keyword search found for them, plus the advisor's excerpts when the advisor wrote the answer. It never sees the labels, the hard-fail result or which model wrote the answer.",
     );

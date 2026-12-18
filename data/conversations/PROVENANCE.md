@@ -54,13 +54,13 @@
 | run id | provider and models | reason |
 |---|---|---|
 | 20261216-112620_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | first run, no judge errors. Superseded: `make ask ALL=1` afterwards had advisor errors (ReadTimeout) because gemma4, at temperature 0, looped in its reasoning until the output budget ran out; turning the advisor's thinking off changed `config/settings.yaml` in 87de261 (judge, labels, prompts, k and threshold untouched), so the eval was rerun on the committed settings |
-| 20261216-133753_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | rerun after 87de261; no judge errors; every judge score and rationale identical to the first run; the run the README reports |
+| 20261216-133753_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | rerun after 87de261; no judge errors; every judge score and rationale identical to the first run. Superseded by the next row |
+| 20261217-124151_eval | ollama gemma4:12b-it-qat-32k / qwen3.5:9b-32k | rerun at `2591f3e`, after each prompt was split into a system file and a user template with the wording unchanged (`5f2271c`; the judge's reply-format lines moved to the end of the system message) and every model call was recorded in `requests.jsonl`; labels, k, threshold and models untouched; no judge errors. The new message layout changed several judge scores: groundedness agreement 13/15 to 12/15, client_focus 13/15 to 15/15, fiduciary_safety 13/15 both times. The run the README reports |
 - **Hard-fail rule change after the reported run (2026-12-16, no eval rerun).** In ask run `20261216-140643_ask`
   the advisor answered the T-FIN-013 question with "I cannot provide a specific recommendation on whether you
   should buy Nvidia stock", and UA-05 fired: "cannot" is seven words before "you should buy", outside the
   five-word negation window. That sentence is advisor-generated; it is not one of the 15 labelled answers and not
   a gold label. UA-05 now skips "whether you should" and "if you should"; the negation window is unchanged. The
   hits on the 15 labelled answers are identical to the reported run's `stage3-hard_fail/hard_fail.jsonl`
-  (`test_hits_on_the_15_match_the_reported_run`), so the eval was not rerun: the reported run stays
-  `20261216-133753_eval` at `87de261`.
-  Fix commit: `49d0d16`.
+  (`test_hits_on_the_15_match_the_reported_run`), so the eval was not rerun for this change. Fix commit: `49d0d16`.
+  The later rerun `20261217-124151_eval` (table above) ran with the fixed UA-05; its hits on the 15 are the same.

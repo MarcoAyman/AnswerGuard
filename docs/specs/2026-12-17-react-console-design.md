@@ -1,12 +1,11 @@
 # AnswerGuard console: design spec (React + Vite, replaces Streamlit)
 
-Date: 2026-12-17. Status: decided (design rulings by the design advisor, recorded below). Pipeline logic, metrics
-and data are out of scope: this spec changes only how the results are served and presented.
+Date: 2026-12-17. Status (2026-12-18): built as described below. Pipeline logic, metrics and data are out of scope:
+this spec changes only how the results are served and presented.
 
 ## 1. Goal and success criteria
 
-The console is opened live in job interviews. A recruiter or engineer must understand, in about 60 seconds and in
-plain words:
+The console is the project's front door; a reviewer must understand it in about 60 seconds and in plain words:
 - the problem;
 - how the two agents and the gate work;
 - which models run where;
@@ -26,8 +25,8 @@ Done means all five of these hold:
 |---|---|---|---|
 | 1 | Architecture | FastAPI serves `/api` plus the built SPA on 127.0.0.1:8502. A static JSON export lets the same SPA run with no backend. | One command, one data path, and a backend-free fallback. |
 | 2 | Progress | The UI polls `GET /api/runs/{id}` every 1 s and stops on done or failed. | Stages take tens of seconds, so SSE would only add failure modes. |
-| 3 | Streamlit | Deleted: `dashboard/`, the dependency and `tests/test_dashboard.py`. | The bad dashboard must not be openable in an interview. |
-| 4 | Static mode | Included now. | It is the interview safety net, and later a Vercel portfolio page. |
+| 3 | Streamlit | Deleted: `dashboard/`, the dependency and `tests/test_dashboard.py`. | One console only: the old dashboard is not kept beside the new one. |
+| 4 | Static mode | Included now. | The console still opens with no backend or model, and the build can later be hosted as a static page. |
 | 5 | Provider choice | A "Run on" control with Auto / NVIDIA cloud / Local Ollama. With no key, NVIDIA is disabled with the line: "No NVIDIA key on this machine. Every run so far used local Ollama." | Showing both providers is honest, and the choice is a strong demo. |
 | 6 | 3D | One React Three Fiber scene, lazy-loaded, with an SVG fallback for reduced motion or no WebGL. It replays any stored run, not only live ones. | Replay is the default demo: a live local question takes about 1–2 min. |
 | 7 | Views | Overview (opens first) · Live run · Evidence · Judge scorecard · Audit log. Models is a header strip on every view plus a panel on Overview, not a tab. | This order tells the story. |
@@ -111,7 +110,7 @@ then stamped DELIVERED or BLOCKED. The look is warm paper, ink and brass, not a 
 
 ### Type
 
-All three fonts come from Google Fonts.
+All three are Google Fonts families, self-hosted through Fontsource packages (no request to Google at run time).
 
 | Role | Font |
 |---|---|
@@ -150,7 +149,7 @@ prefers-reduced-motion respected.
 
 ### Backend: `src/answerguard/api.py`
 
-- FastAPI, bound to 127.0.0.1 only. It reuses the readers in `stage_view.py` and `results.py`.
+- FastAPI, bound to 127.0.0.1 only. Its bodies are built in `bodies.py` from the run folders (reusing `run_kind` from `stage_view.py`).
 - **Runner change:** `run()` accepts an explicit run directory, so the run id is known before the run starts.
   POST returns it right away.
 - **Job state:**
@@ -197,7 +196,7 @@ The model and copy layers hold no React, so they stay testable. Views only compo
 | Live | Static file (`web/public/data/`) | Body |
 |---|---|---|
 | `GET /api/health` | absent → static mode | `{"ok": true, "version": str}` |
-| `GET /api/models` | `models.json` | `{"next_run_provider": "nvidia"\|"ollama", "reason": str, "nvidia_key_present": bool, "profiles": {"nvidia": {"base_url","advisor_model","judge_model"}, "ollama": {...}}, "settings": {"pass_threshold","top_k","judge_top_k","temperature"}}`. Never key material. Never a network probe on GET; the last probe result is cached. |
+| `GET /api/models` | `models.json` | `{"next_run_provider": "nvidia"\|"ollama", "reason": str, "nvidia_key_present": bool, "ollama_reachable": bool\|null, "profiles": {"nvidia": {"base_url","advisor_model","judge_model"}, "ollama": {...}}, "settings": {"pass_threshold","top_k","judge_top_k","temperature"}}`. Never key material. Never a network probe on GET; the last probe result is cached. |
 | `GET /api/dataset` | `dataset.json` | `{"excerpts": [rules.jsonl rows], "conversations": [labelled.jsonl rows], "sources_md": str, "provenance_md": str}` |
 | `GET /api/runs` | `runs.json` | Newest first: `{"id","kind":"eval"\|"ask","started_at","status":"running"\|"done"\|"failed","provider","advisor_model": str\|null,"judge_model","n_items","n_delivered","n_blocked","question": str\|null,"git_sha","duration_s","error": str\|null,"is_example": bool}`. `advisor_model` is null for eval runs (the advisor is not called; the UI says "advisor not called in eval"). |
 | `GET /api/runs/{id}` | `runs/{id}.json` | `{"summary": <row>, "stages": [{"number","name","status","manifest": <raw>\|null}], "files": {"<stage dir>/<file>.jsonl": [raw rows]}, "metrics": <stage6 metrics>\|null, "integrity_failures": [..]}`. A file whose sha256 no longer matches its manifest is omitted and listed in `integrity_failures`. The list is always present. |
@@ -247,5 +246,5 @@ an ollama manifest never yields an NVIDIA badge.
 ## 10. Knock-on changes
 
 - README: the dashboard section is rewritten, with no invented numbers.
-- Resume (pending Marco's OK): the AnswerGuard tech line and bullet 4 say React instead of Streamlit.
-- An NVIDIA run is made once Marco adds `NVIDIA_API_KEY` to `.env`. Until then, every run is labelled local Ollama.
+- An NVIDIA run can be made once `NVIDIA_API_KEY` is set in `.env`. Until then, every run is local Ollama and is
+  labelled so.

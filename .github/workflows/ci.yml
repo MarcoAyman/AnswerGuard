@@ -37,7 +37,7 @@ jobs:
         run: npm ci
       - name: Type check
         run: npx tsc --noEmit
-      - name: Unit tests (mappers, copy, reason codes, provider honesty)
+      - name: Unit tests (API client, mappers, copy, reason codes, provider honesty, style tokens)
         run: npx vitest run
       - name: Build
         run: npx vite build

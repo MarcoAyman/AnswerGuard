@@ -9,7 +9,7 @@ WEB_SRC := $(shell find web/src web/public web/index.html web/vite.config.ts web
 .PHONY: help sync models eval ask dashboard export web web-test web-check web-live-check readme test lint fmt
 
 help:
-	@echo "make sync | models | eval [PROVIDER=ollama] | ask Q=\"...\" [ALL=1] [PROVIDER=ollama] | dashboard | export | readme"
+	@echo "make sync | models | eval [PROVIDER=ollama] | ask Q=\"...\" [ALL=1] [PROVIDER=ollama] | dashboard | web | export | readme"
 	@echo "make test | lint | fmt | web-test | web-check | web-live-check (needs make dashboard running)"
 
 sync:

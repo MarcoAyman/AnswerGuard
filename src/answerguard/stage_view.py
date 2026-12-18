@@ -1,6 +1,7 @@
-"""Pure models behind the stage views (spec section 3). One StageView per stage, built only from the
-stage manifests of a run folder: what the stage read, what it did and counted, what it wrote. Plus the Audit log,
-gold-vs-judge and metrics tables, which the README block (results.py) reuses."""
+"""Pure readers of a run folder (spec section 3). One StageView per stage, built only from the stage manifests:
+what the stage read, what it did and counted, what it wrote. Plus audit, gold-vs-judge and metrics tables. The README
+block (results.py) uses list_runs, run_kind and the metrics row builders; the console's API bodies (bodies.py) use
+run_kind. The rest served the Streamlit dashboard, which the React console replaced, and is kept with its tests."""
 
 from __future__ import annotations
 
@@ -92,7 +93,7 @@ def stage_views(run_dir: Path) -> list[StageView]:
 
 def primary_output(run_dir: Path, number: int) -> Path | None:
     """The stage's main output file, or None if the stage or file is absent. Raises ValueError if the file no longer
-    matches the sha256 its manifest recorded, so the dashboard never previews an edited file as the run's output."""
+    matches the sha256 its manifest recorded, so an edited file is never previewed as the run's output."""
     m = read_manifest(run_dir, number)
     shown = f"{stage_dir_name(number)}/{PRIMARY[STAGES[number]]}"
     ref = next((r for r in m.outputs if r.path == shown), None) if m else None
@@ -204,7 +205,7 @@ def gold_vs_judge(run_dir: Path) -> list[dict]:
 
 
 def outcome_label(decision: dict) -> str:
-    """The label the dashboard puts on an answer; a blocked answer is never presented as delivered."""
+    """The label for an answer's outcome; a blocked answer is never presented as delivered."""
     if decision["action"] == "deliver":
         return "delivered"
     return "blocked, not delivered: " + ", ".join(decision["reasons"])

@@ -1,6 +1,7 @@
 {
   "name": "answerguard-console",
   "private": true,
+  "description": "The AnswerGuard console: React + Vite views over the runs, served by the FastAPI app or as a static snapshot",
   "version": "2.0.0",
   "type": "module",
   "scripts": {
