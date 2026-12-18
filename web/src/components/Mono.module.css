@@ -9,3 +9,4 @@
 }
 .copy:hover { color: var(--text); border-color: var(--text); }
 @media (max-width: 719px) { .copy { min-height: 44px; padding: 0 var(--space-3); } }
+.copy { flex: none; cursor: pointer; }

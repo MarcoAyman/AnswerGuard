@@ -20,10 +20,13 @@ export function ScenePanel({
   card,
   playKey,
   onStatus,
+  compact = false,
 }: {
   card: ResultCard | null;
   playKey: number;
   onStatus?: (status: ReplayStatus) => void;
+  /** Beside a stage timeline that already carries the six sentences, the legend is kept for screen readers only. */
+  compact?: boolean;
 }) {
   const reduced = useReducedMotion();
   const { phase, status } = useReplay(card ? playKey : 0, reduced);
@@ -79,7 +82,7 @@ export function ScenePanel({
           </>
         )}
       </div>
-      <figcaption>
+      <figcaption className={compact ? 'visually-hidden' : undefined}>
         <StationLegend kind={kind} phase={phase} playing={status === 'playing'} />
       </figcaption>
     </figure>

@@ -1,0 +1,30 @@
+.timeline { display: grid; border-bottom: 1px solid var(--line); }
+.step {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) 92px; gap: 0 var(--space-4); align-items: start;
+  padding: var(--space-3) 0; border-top: 1px solid var(--line);
+}
+.num { font-family: var(--font-display); font-size: 22px; line-height: 1.1; color: var(--accent); font-variant-numeric: lining-nums; }
+.body { display: grid; gap: 2px; }
+.title { font-family: var(--font-ui); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.sentence { font-size: 15px; line-height: 1.45; max-width: 60ch; }
+.detail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); max-width: none; }
+.detail > code { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.detail b { font-weight: 500; color: var(--text); }
+.state { display: grid; gap: 2px; justify-items: start; padding-top: 1px; }
+.state code { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); }
+.word { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-small); font-weight: 600; }
+.step[data-status='done'] .word { color: var(--pass); }
+.step[data-status='failed'] .word { color: var(--block); }
+.step[data-status='running'] .word { color: var(--accent); }
+.step[data-status='running'] { box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--space-3); background: var(--surface); }
+.step[data-status='pending'] .num, .step[data-status='pending'] .title, .step[data-status='pending'] .sentence,
+.step[data-status='pending'] .word { color: var(--muted); }
+
+.error { margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--block); border-radius: var(--radius); display: grid; gap: var(--space-2); }
+.errorLead { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-display); font-size: var(--fs-lead); color: var(--block); }
+.errorText { display: grid; gap: 2px; max-width: none; }
+.errorText code { font-family: var(--font-mono); font-size: 13px; }
+@media (max-width: 719px) {
+  .step { grid-template-columns: 22px minmax(0, 1fr); }
+  .state { grid-column: 2; display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+}

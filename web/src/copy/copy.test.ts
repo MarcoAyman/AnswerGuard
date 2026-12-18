@@ -100,4 +100,10 @@ describe('copy added for the views', () => {
     expect(c.copy.a11y.skip).toBe('Skip to content');
     expect(c.copy.decisionConfusion.bothBlock).toBe('Both say block');
   });
+  it('an also-flagged line drops the leading Blocked, which the stamp already says', () => {
+    expect(c.alsoLine(c.reason.judgeScore('client focus', 2, 4))).toBe(
+      'The judge scored client focus 2 of 5; the gate needs 4 or higher.',
+    );
+    expect(c.alsoLine('judge.tone')).toBe('judge.tone');
+  });
 });

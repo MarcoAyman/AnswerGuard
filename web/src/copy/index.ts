@@ -93,6 +93,8 @@ export const copy = {
     noCall: 'No model call for this item.',
     system: 'System',
     user: 'User',
+    hitsTitle: 'Phrases the hard-fail rule matched',
+    messages: 'Messages of this call',
     copy: 'Copy',
     copied: 'Copied',
   },
@@ -122,6 +124,8 @@ export const copy = {
     goldLabel: 'Human label',
     scriptedAnswer: 'Scripted answer, judged as written in eval runs',
     pointsTo: 'Excerpts the label points to',
+    jump: 'On this page',
+    retrieved: 'Retrieved',
   },
   scorecard: {
     title: 'Judge scorecard',
@@ -138,6 +142,8 @@ export const copy = {
     retrievalTitle: 'What the keyword search finds',
     tableTitle: 'Label and judge, conversation by conversation',
     disagreementsTitle: 'Where the judge and the labels disagree',
+    disagrees: 'Disagrees with the label',
+    noDisagreements: 'The judge and the labels agree on every conversation.',
   },
   audit: {
     title: 'Audit log',
@@ -174,6 +180,8 @@ export const copy = {
     userTurn: 'User message',
     assistantTurn: 'Model reply',
     replayCard: 'Replay this answer',
+    stagesTitle: 'What each stage did',
+    commit: 'Commit',
   },
   table: {
     conversation: 'Conversation',
@@ -183,7 +191,9 @@ export const copy = {
     time: 'Time',
     question: 'Question',
     provider: 'Provider',
+    gate: 'Gate',
   },
+  decisionWord: { deliver: 'Deliver', block: 'Block' },
   decisionConfusion: {
     bothBlock: 'Both say block',
     gateOnly: 'Only the gate says block',
@@ -229,6 +239,8 @@ export const confusionCaption = (n: number): string => `Out of ${n} conversation
 export const errorsFigure = (errors: number, n: number): string =>
   `The judge returned no usable score for ${errors} of ${n}.`;
 export const seconds = (s: number): string => `${s.toFixed(1)} s`;
+/** A reason sentence inside the 'Also flagged' list, where the stamp and the headline already say Blocked. */
+export const alsoLine = (sentence: string): string => sentence.replace(/^Blocked\. /, '');
 export const attemptLabel = (attempt: number): string => `Attempt ${attempt}`;
 
 /** Plain names for the Audit log's reason filter, one per code in model/reasons.ts (a test keeps them in step). */

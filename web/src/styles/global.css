@@ -71,3 +71,47 @@ button:disabled { cursor: not-allowed; }
 .textlink:hover { color: var(--accent); }
 .textlink svg { transition: transform var(--ui-ms) var(--ui-ease); }
 .textlink:hover svg { transform: translateX(3px); }
+
+/* A small label over a value: the one uppercase style, used for field names and column heads. */
+.datalabel { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+
+/* A radio and its words. The ring is ink; the chosen one carries the brass mark. */
+.choice { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; cursor: pointer; font-weight: 500; }
+.choice input {
+  appearance: none; flex: none; display: grid; place-content: center; width: 18px; height: 18px; margin: 0;
+  border: 1.5px solid var(--text); border-radius: 50%; background: var(--surface); cursor: inherit;
+  transition: border-color var(--ui-ms) var(--ui-ease);
+}
+.choice input::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transform: scale(0);
+  transition: transform var(--ui-ms) var(--ui-ease);
+}
+.choice input:checked::before { transform: scale(1); }
+.choice input:focus-visible { outline-offset: 3px; border-radius: 50%; }
+.choice:hover input:not(:disabled) { border-color: var(--accent); }
+.choice:active input:not(:disabled)::before { transform: scale(0.6); }
+.choice:has(input:disabled) { color: var(--muted); cursor: not-allowed; }
+.choice input:disabled { border-color: var(--line-strong); background: transparent; }
+.choice input:disabled::before { background: var(--muted); }
+
+/* A select: the browser's own list, in an Assay frame with a drawn chevron. */
+.select { position: relative; display: grid; align-items: center; min-width: 0; }
+.select select {
+  appearance: none; width: 100%; min-height: 44px; padding: 0 var(--space-7) 0 var(--space-3);
+  border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface);
+  text-overflow: ellipsis; cursor: pointer; transition: border-color var(--ui-ms) var(--ui-ease);
+}
+.select select:hover { border-color: var(--text); }
+.select svg { position: absolute; right: var(--space-3); rotate: 90deg; color: var(--muted); pointer-events: none; }
+
+/* A button that opens a panel below it: its chevron turns down while the panel is open. */
+.button[aria-expanded] svg { transition: rotate var(--ui-ms) var(--ui-ease); }
+.button[aria-expanded='true'] svg { rotate: 90deg; }
+.button[aria-expanded='true'] { border-color: var(--text); }
+
+/* Exact text, as recorded: mono on the page colour, scrolling inside its own frame when long. */
+.well {
+  max-height: 36em; overflow: auto; padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
+  font-family: var(--font-mono); font-size: 13px; line-height: 1.55; scrollbar-width: thin;
+}

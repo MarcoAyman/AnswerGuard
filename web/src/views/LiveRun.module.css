@@ -1,0 +1,17 @@
+.view { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--space-7); align-items: start; padding-top: var(--space-7); }
+.side { display: grid; gap: var(--space-7); }
+@media (min-width: 1024px) {
+  /* The question box and the run list stay in reach while a long run is read. */
+  .side { position: sticky; top: var(--space-5); max-height: calc(100vh - var(--space-7)); overflow-y: auto; scrollbar-width: thin; padding-right: var(--space-2); }
+}
+.main { display: grid; gap: var(--space-7); min-width: 0; }
+.section { display: grid; gap: var(--space-4); }
+.answer { display: grid; gap: var(--space-4); scroll-margin-top: var(--space-5); }
+.sceneHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.integrity { padding: var(--space-4); border: 1px solid var(--accent); border-radius: var(--radius); display: grid; gap: var(--space-2); }
+.integrity p { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+.integrity li span { color: var(--muted); font-size: var(--fs-small); }
+@media (max-width: 1023px) {
+  .view { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding-top: var(--space-6); }
+  .side { gap: var(--space-6); padding-bottom: var(--space-6); border-bottom: 1px solid var(--line); }
+}

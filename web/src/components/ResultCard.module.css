@@ -1,0 +1,131 @@
+/* The result card: one flat sheet with hairline sections. Nothing inside it is a card of its own. */
+.card {
+  display: grid; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0 var(--space-6);
+}
+.card > * { padding: var(--space-5) 0; border-top: 1px solid var(--line); min-width: 0; }
+.card > :first-child { border-top: 0; padding-top: var(--space-6); }
+.card > [hidden] { display: none; }
+.h { font-family: var(--font-ui); font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: var(--space-3); }
+.note { font-size: var(--fs-small); color: var(--muted); }
+.section > .note { margin: calc(var(--space-2) * -1) 0 var(--space-3); }
+
+.head { display: grid; gap: var(--space-2); }
+.headLabel { display: flex; align-items: baseline; gap: var(--space-3); color: var(--muted); }
+.question { font-size: var(--fs-h2); line-height: 1.25; max-width: 38ch; }
+
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-6); align-items: center; }
+.card > .verdict { padding: var(--space-6) 0; }
+.stamp { padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); }
+.reason { display: grid; gap: var(--space-2); justify-items: start; }
+.reason code { color: var(--muted); }
+.headline { font-family: var(--font-display); font-size: 22px; line-height: 1.3; max-width: 40ch; text-wrap: pretty; }
+.error { display: grid; gap: 2px; }
+.error code { font-family: var(--font-mono); font-size: 13px; color: var(--text); }
+
+.flags { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-6); }
+.flags > section:only-child { grid-column: 1 / -1; }
+.also, .hits { display: grid; gap: var(--space-3); }
+.also li, .hits li { display: grid; gap: 2px; justify-items: start; font-size: 15px; line-height: 1.45; }
+.also code, .hits code { color: var(--muted); font-size: 12.5px; }
+.hits q { font-family: var(--font-display); font-size: 18px; line-height: 1.3; quotes: '\2018' '\2019'; }
+
+.scores { display: grid; }
+.score { display: grid; grid-template-columns: 176px minmax(0, 1fr); gap: var(--space-5); padding: var(--space-4) 0; border-top: 1px solid var(--line); }
+.score:last-child { padding-bottom: 0; }
+.scoreHead { display: grid; gap: var(--space-1); align-content: start; justify-items: start; }
+.scoreValue { font-family: var(--font-display); font-size: 30px; line-height: 1.1; font-variant-numeric: lining-nums; }
+.meter { display: inline-flex; align-items: center; gap: 3px; margin: 2px 0 var(--space-1); }
+.meter i { width: 18px; height: 6px; border: 1px solid var(--text); border-radius: 1px; }
+.meter i[data-on] { background: var(--text); }
+/* The brass notch: the score the gate needs starts here. */
+.meter i[data-gate] { margin-left: 7px; position: relative; }
+.meter i[data-gate]::before { content: ''; position: absolute; left: -6px; top: -5px; width: 2px; height: 14px; background: var(--accent); }
+.scoreFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); }
+.scoreWord { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em; }
+.score[data-passes='true'] .scoreWord { color: var(--pass); }
+.score[data-passes='false'] .scoreWord { color: var(--block); }
+.needed { font-size: 12.5px; color: var(--muted); }
+.scoreBody { display: grid; gap: var(--space-3); align-content: start; font-size: 15px; line-height: 1.5; }
+.quote {
+  margin: 0; padding: 1px 0 1px var(--space-3); border-left: 2px solid var(--accent);
+  font-family: var(--font-display); font-size: 17px; line-height: 1.4; max-width: 60ch;
+}
+
+.excerpts { display: grid; }
+.excerpt {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-5); align-items: start;
+  padding: var(--space-3) 0; border-top: 1px solid var(--line);
+}
+.excerpt:last-child { padding-bottom: 0; }
+.excerptMain { display: grid; gap: var(--space-1); }
+.citation { font-weight: 600; font-size: 15px; line-height: 1.4; }
+.excerptTitle { font-size: 15px; line-height: 1.4; }
+.excerptMain .quote { margin: var(--space-2) 0; }
+.excerptMeta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font-size: var(--fs-small); color: var(--muted); max-width: none; }
+.source { min-height: 28px; font-size: var(--fs-small); white-space: nowrap; }
+
+.answerText { font-family: var(--font-display); font-size: 18px; line-height: 1.55; white-space: pre-wrap; max-width: 64ch; }
+.hitMark {
+  background: color-mix(in srgb, var(--block) 12%, transparent); color: inherit;
+  text-decoration: underline; text-decoration-color: var(--block); text-decoration-thickness: 2px; text-underline-offset: 4px;
+  padding: 1px 2px; border-radius: 2px;
+}
+.hitMark code { white-space: nowrap; font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--block); margin-left: 5px; vertical-align: 2px; }
+/* A blocked answer stays fully readable for the reviewer, inside a frame that says it went nowhere. */
+.card > .withheld {
+  margin: var(--space-5) 0; padding: var(--space-4) var(--space-5) var(--space-5);
+  border: 1px dashed var(--block); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--block) 6%, var(--surface)); display: grid; gap: var(--space-3);
+}
+.card > .withheld + * { border-top: 0; padding-top: 0; }
+.withheldLabel { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-ui); font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--block); }
+
+.toggles { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.card > .toggles + div, .card > .toggles + div + div { border-top: 0; padding-top: 0; }
+.drawer { display: grid; gap: var(--space-5); }
+.panel { display: grid; gap: var(--space-2); }
+.panelHead, .tabBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.promptSet { display: grid; gap: var(--space-3); }
+.promptSet + .promptSet { padding-top: var(--space-5); border-top: 1px solid var(--line); }
+.promptTitle { font: 500 var(--fs-lead)/1.2 var(--font-display); margin: 0; }
+.call { display: grid; gap: var(--space-2); }
+.callHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-width: none; }
+.attempt { font-size: var(--fs-small); font-weight: 600; }
+.tabBar { border-bottom: 1px solid var(--line); }
+.tabs { display: flex; gap: var(--space-5); }
+.tabs button {
+  position: relative; min-height: 44px; padding: 0 2px; border: 0; background: none;
+  font-size: 15px; font-weight: 500; color: var(--muted); transition: color var(--ui-ms) var(--ui-ease);
+}
+.tabs button::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--ui-ms) var(--ui-ease);
+}
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected='true'] { color: var(--text); font-weight: 600; }
+.tabs button[aria-selected='true']::after { transform: scaleX(1); }
+.turns { display: grid; gap: var(--space-3); }
+.turns[hidden] { display: none; }
+.turn { display: grid; gap: var(--space-1); }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); font-size: var(--fs-small); }
+.card > .foot { padding: var(--space-4) 0; }
+
+@media (max-width: 1023px) {
+  .verdict { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); justify-items: start; }
+}
+@media (max-width: 719px) {
+  .card { padding: 0 var(--space-4); }
+  .card > :first-child { padding-top: var(--space-5); }
+  .flags { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .score { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+  .scoreHead { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .scoreHead > :first-child, .scoreFoot { grid-column: 1 / -1; }
+  .scoreValue { font-size: 26px; }
+  .excerpt { grid-template-columns: minmax(0, 1fr); }
+  .source { min-height: 44px; justify-self: start; }
+  .card > .withheld { padding: var(--space-4); }
+  .toggles { display: grid; }
+  .toggles :global(.button) { min-height: 44px; justify-content: flex-start; }
+}

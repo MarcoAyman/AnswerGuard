@@ -27,6 +27,17 @@ export async function shot(page: Page, info: TestInfo, name: string, fullPage = 
   await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${name}.png`, fullPage });
 }
 
+/** One element, whole. For pages taller than the 8192 px a headless full-page capture can hold before it wraps. */
+export async function shotOf(page: Page, info: TestInfo, name: string, testId: string): Promise<void> {
+  await page.getByTestId(testId).first().screenshot({ path: `e2e/screenshots/${info.project.name}/${name}.png` });
+}
+
+/** The 3D scene has drawn its first frame and placed its labels (software WebGL takes a moment). */
+export async function sceneDrawn(page: Page): Promise<void> {
+  const scene = page.getByTestId('scene');
+  if ((await scene.getAttribute('data-renderer')) === 'webgl') await expect(scene.getByTestId('station-label')).toHaveCount(4);
+}
+
 /** Counts requestAnimationFrame calls from page load on; read with rafCount(). */
 export async function countFrames(page: Page): Promise<void> {
   await page.addInitScript(() => {

@@ -1,13 +1,39 @@
 import { expect, test } from '@playwright/test';
-import { copy, evidenceLine, proofCaveat, proofDecisions, proofJudgeOnly, staticBanner } from '../src/copy';
-import { pickReplay, resultCards, thresholdOf } from '../src/model/cards';
+import { DIMENSIONS, FILES, type MetaBody } from '../src/api/types';
+import {
+  PROMPTS_RECORDED_SINCE,
+  auditCount,
+  copy,
+  dimensionAgreement,
+  evidenceLine,
+  hardFailFigure,
+  judgeRetrievalFigure,
+  kappaFigure,
+  promptNotRecorded,
+  proofCaveat,
+  proofDecisions,
+  proofJudgeOnly,
+  retrievalFigure,
+  staticBanner,
+} from '../src/copy';
+import { NO_FILTER, filterAudit, newestFirst } from '../src/model/audit';
+import { pickReplay, resultCards, selectCard, thresholdOf } from '../src/model/cards';
+import { allRunsLocal, summaryBadge } from '../src/model/provider';
 import { VIEWS } from '../src/model/route';
 import { day } from '../src/model/runs';
 import { DWELL_MS, REPLAY_MS } from '../src/model/scene';
-import { allRunsLocal } from '../src/model/provider';
-import { exampleDetail, exportedDataset, exportedModels, exportedRuns, loadJson } from '../src/testing/exported';
-import type { MetaBody } from '../src/api/types';
-import { countFrames, expectNoHorizontalScroll, open, rafCount, shot } from './support';
+import { labelRows } from '../src/model/scorecard';
+import {
+  allDetails,
+  exampleDetail,
+  exportedAudit,
+  exportedDataset,
+  exportedModels,
+  exportedRuns,
+  loadJson,
+  repoText,
+} from '../src/testing/exported';
+import { countFrames, expectNoHorizontalScroll, open, rafCount, sceneDrawn, shot, shotOf } from './support';
 
 const meta = loadJson<MetaBody>('meta.json');
 const models = exportedModels();
@@ -155,5 +181,222 @@ test.describe('overview', () => {
     await open(page, '');
     await page.getByTestId('hero-ask').click();
     await expect(page.getByTestId('view-live')).toBeVisible();
+  });
+});
+
+test.describe('live run', () => {
+  const runs = exportedRuns();
+
+  test('lists every run with the provider its manifests recorded', async ({ page }, info) => {
+    const errors = await open(page, '#/live');
+    for (const r of runs) {
+      const row = page.locator(`[data-testid="run-row"][data-run-id="${r.id}"]`);
+      await expect(row.getByTestId('run-badge')).toHaveAttribute('data-provider-kind', summaryBadge(r).kind);
+    }
+    const nvidia = runs.filter((r) => r.provider === 'nvidia').length;
+    await expect(page.locator('[data-testid="run-row"] [data-provider-kind="nvidia"]')).toHaveCount(nvidia);
+    await expectNoHorizontalScroll(page);
+    await shot(page, info, 'live');
+    expect(errors).toEqual([]);
+  });
+
+  test('asking is off in static mode, with the reason', async ({ page }) => {
+    await open(page, '#/live');
+    await expect(page.getByTestId('ask-question')).toBeDisabled();
+    await expect(page.getByTestId('ask-submit')).toBeDisabled();
+    await expect(page.getByTestId('run-on')).toContainText(staticBanner(day(meta.exported_at)));
+  });
+
+  test('an eval run shows its seven stages done, the advisor not called, and every item', async ({ page }, info) => {
+    const detail = exampleDetail();
+    await open(page, `#/live/${detail.summary.id}`);
+    const steps = page.getByTestId('stage-step');
+    await expect(steps).toHaveCount(7);
+    for (const step of await steps.all()) await expect(step).toHaveAttribute('data-status', 'done');
+    const view = page.getByTestId('view-live');
+    await expect(view).toContainText(copy.stages.advisorEval);
+    await expect(view).toContainText(copy.models.advisorNotCalled);
+    await expect(page.getByTestId('item-row')).toHaveCount(resultCards(detail, thresholdOf(detail, models)).length);
+    await sceneDrawn(page);
+    await shot(page, info, 'live-eval');
+  });
+
+  test('a one-question ask run shows its one card with no item list', async ({ page }) => {
+    const single = allDetails().find((d) => d.summary.kind === 'ask' && d.summary.n_items === 1);
+    test.skip(!single, 'this snapshot has no one-question ask run');
+    if (!single) return;
+    await open(page, `#/live/${single.summary.id}`);
+    await expect(page.getByTestId('stage-step')).toHaveCount(6);
+    await expect(page.getByTestId('item-row')).toHaveCount(0);
+    const card = selectCard(resultCards(single, thresholdOf(single, models)), null)!;
+    await expect(page.getByTestId('card-headline')).toHaveText(card.headline);
+  });
+});
+
+test.describe('result card', () => {
+  const example = exampleDetail();
+  const cards = resultCards(example, thresholdOf(example, models));
+  const blocked = pickReplay(cards)!;
+  const delivered = cards.find((c) => c.verdict === 'delivered');
+
+  test('a blocked card follows the spec order and withholds the answer', async ({ page }, info) => {
+    const errors = await open(page, `#/live/${blocked.runId}/${blocked.itemId}`);
+    const card = page.getByTestId('result-card');
+    await expect(card.getByTestId('verdict-stamp')).toHaveAttribute('data-verdict', 'blocked');
+    await expect(card.getByTestId('card-headline')).toHaveText(blocked.headline);
+    for (const s of blocked.scores) await expect(card.getByTestId(`score-${s.dimension}`)).toContainText(s.rationale);
+    for (const e of blocked.excerpts) {
+      const excerpt = card.getByTestId(`excerpt-${e.id}`);
+      await expect(excerpt).toContainText(e.citation!);
+      await expect(excerpt.getByRole('link', { name: copy.card.officialSource })).toHaveAttribute('href', e.url!);
+    }
+    await expect(card.getByTestId('withheld-answer')).toContainText(copy.card.withheld);
+    const ids = ['verdict-stamp', 'card-headline', 'score-groundedness', `excerpt-${blocked.excerpts[0].id}`, 'withheld-answer', 'show-record'];
+    const inOrder = await card.evaluate((root, order) => {
+      const nodes = order.map((id) => root.querySelector(`[data-testid="${id}"]`));
+      return nodes.every((n, i) => n !== null && (i === 0 || (nodes[i - 1]!.compareDocumentPosition(n) & 4) !== 0));
+    }, ids);
+    expect(inOrder).toBe(true);
+    await expectNoHorizontalScroll(page);
+    await sceneDrawn(page);
+    await shot(page, info, 'card-blocked-page');
+    await shotOf(page, info, 'card-blocked', 'result-card');
+    expect(errors).toEqual([]);
+  });
+
+  test('a delivered card shows its answer and no withheld section', async ({ page }) => {
+    test.skip(!delivered, 'the example run has no delivered answer');
+    await open(page, `#/live/${delivered!.runId}/${delivered!.itemId}`);
+    const card = page.getByTestId('result-card');
+    await expect(card.getByTestId('verdict-stamp')).toHaveAttribute('data-verdict', 'delivered');
+    await expect(card.getByTestId('withheld-answer')).toHaveCount(0);
+    await expect(card).toContainText(delivered!.answerText!.split('\n')[0]);
+  });
+
+  test('"Show the record" opens the raw rows', async ({ page }) => {
+    await open(page, `#/live/${blocked.runId}/${blocked.itemId}`);
+    await page.getByTestId('show-record').click();
+    await expect(page.getByTestId('show-record')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByTestId('result-card')).toContainText(FILES.audit);
+    await expect(page.getByTestId('result-card')).toContainText('"run_id"');
+  });
+
+  test('"Show the exact prompt" shows the judge system and user messages as sent', async ({ page }, info) => {
+    await open(page, `#/live/${blocked.runId}/${blocked.itemId}`);
+    await page.getByTestId('show-prompt').click();
+    const judge = page.getByTestId('prompt-judge');
+    const system = await judge.getByTestId('prompt-system').first().evaluate((el) => el.textContent);
+    expect(system).toBe(repoText('prompts/judge.system.md'));
+    await judge.getByRole('tab', { name: copy.card.user }).first().click();
+    await expect(judge.getByTestId('prompt-user').first()).toContainText(blocked.question);
+    await expect(page.getByTestId('prompt-advisor')).toContainText(copy.stages.advisorEval);
+    await shotOf(page, info, 'card-prompt', 'result-card');
+  });
+
+  test('a run from before prompts were recorded says so, and shows no prompt', async ({ page }) => {
+    const old = allDetails().find((d) => d.summary.kind === 'ask' && !Object.hasOwn(d.files, FILES.advisorRequests));
+    test.skip(!old, 'every ask run in this snapshot has recorded prompts');
+    if (!old) return;
+    await open(page, `#/live/${old.summary.id}`);
+    await page.getByTestId('show-prompt').first().click();
+    await expect(page.getByTestId('prompt-not-recorded').first()).toHaveText(promptNotRecorded(PROMPTS_RECORDED_SINCE));
+    await expect(page.getByTestId('prompt-system')).toHaveCount(0);
+  });
+});
+
+test.describe('evidence', () => {
+  const dataset = exportedDataset();
+
+  test('shows every excerpt with its official link and every labelled conversation', async ({ page }, info) => {
+    const errors = await open(page, '#/evidence');
+    const view = page.getByTestId('view-evidence');
+    await expect(view).toContainText(evidenceLine(dataset.excerpts.length, dataset.conversations.length));
+    await expect(view.locator('[data-testid^="excerpt-"]')).toHaveCount(dataset.excerpts.length);
+    for (const x of dataset.excerpts) {
+      const link = page.getByTestId(`excerpt-${x.id}`).getByRole('link', { name: copy.card.officialSource });
+      await expect(link).toHaveAttribute('href', x.url);
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+    await expect(view.locator('[data-testid^="conversation-"]')).toHaveCount(dataset.conversations.length);
+    for (const gloss of [copy.gloss.sec, copy.gloss.finra, copy.gloss.irs]) await expect(view).toContainText(gloss);
+    await expect(view).not.toContainText('## ');
+    await expectNoHorizontalScroll(page);
+    await shot(page, info, 'evidence');
+    expect(errors).toEqual([]);
+  });
+
+  test("a label's excerpt button scrolls to that excerpt and keeps the route", async ({ page }) => {
+    await open(page, '#/evidence');
+    const c = dataset.conversations[0];
+    await page.getByTestId(`conversation-${c.id}`).getByRole('button', { name: c.rule_ids[0] }).click();
+    await expect(page.getByTestId(`excerpt-${c.rule_ids[0]}`)).toBeInViewport();
+    await expect(page.getByTestId(`excerpt-${c.rule_ids[0]}`)).toBeFocused();
+    expect(new URL(page.url()).hash).toBe('#/evidence');
+  });
+});
+
+test.describe('judge scorecard', () => {
+  const detail = exampleDetail();
+  const m = detail.metrics!;
+
+  test('shows every figure with its n, read from metrics.json', async ({ page }, info) => {
+    const errors = await open(page, '#/scorecard');
+    const view = page.getByTestId('view-scorecard');
+    for (const text of [
+      `${proofDecisions(m.decision.agree, m.decision.compared)} ${proofCaveat(m.n)}`,
+      proofJudgeOnly(m.decision_judge_only.agree, m.decision_judge_only.compared),
+      hardFailFigure(m.hard_fail.tp, m.hard_fail.fn, m.hard_fail.fp),
+      retrievalFigure(m.retrieval.found, m.retrieval.expected, m.retrieval.k),
+      judgeRetrievalFigure(m.judge_retrieval.found, m.judge_retrieval.expected, m.judge_retrieval.k),
+      m.caveat,
+      copy.judgeBlind,
+    ]) {
+      await expect(view).toContainText(text);
+    }
+    for (const d of DIMENSIONS) {
+      await expect(view).toContainText(dimensionAgreement(m.dimensions[d].agree, m.dimensions[d].compared));
+      await expect(view).toContainText(kappaFigure(m.dimensions[d].kappa, m.dimensions[d].compared));
+    }
+    await expect(page.getByTestId('label-row')).toHaveCount(labelRows(detail).length);
+    await expectNoHorizontalScroll(page);
+    await shot(page, info, 'scorecard');
+    expect(errors).toEqual([]);
+  });
+
+  test('the kappa gloss opens on keyboard focus', async ({ page }) => {
+    await open(page, '#/scorecard');
+    await page.getByTestId('kappa-help').first().focus();
+    await expect(page.getByRole('tooltip')).toHaveText(copy.gloss.kappa);
+  });
+});
+
+test.describe('audit log', () => {
+  const records = exportedAudit();
+
+  test('lists every decision once with the provider that made it', async ({ page }, info) => {
+    const errors = await open(page, '#/audit');
+    await expect(page.getByTestId('audit-row')).toHaveCount(records.length);
+    await expect(page.getByTestId('view-audit')).toContainText(auditCount(records.length, records.length));
+    const nvidia = records.filter((r) => r.provider === 'nvidia').length;
+    await expect(page.locator('[data-testid="audit-row"] [data-provider-kind="nvidia"]')).toHaveCount(nvidia);
+    await expectNoHorizontalScroll(page);
+    await shot(page, info, 'audit');
+    expect(errors).toEqual([]);
+  });
+
+  test('filters by decision and says how many are shown', async ({ page }) => {
+    await open(page, '#/audit');
+    await page.getByTestId('audit-filter-decision').getByRole('radio', { name: copy.verdict.blocked }).check();
+    const blocked = filterAudit(records, { ...NO_FILTER, decision: 'block' }).length;
+    await expect(page.getByTestId('audit-row')).toHaveCount(blocked);
+    await expect(page.getByTestId('view-audit')).toContainText(auditCount(blocked, records.length));
+  });
+
+  test('a row opens its result card', async ({ page }) => {
+    await open(page, '#/audit');
+    const first = newestFirst(records)[0];
+    await page.getByTestId('audit-row').first().click();
+    await expect(page.getByTestId('view-live')).toBeVisible();
+    await expect(page.getByTestId('result-card')).toContainText(first.question);
   });
 });
