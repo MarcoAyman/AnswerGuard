@@ -54,8 +54,9 @@ How to read it:
   regression check, not a generalisation estimate.
 - For the same reason, decision agreement that includes the hard-fail rule flatters the system. The
   judge-only row (block iff the judge FAILs any dimension) leaves that rule out and is the fairer figure.
-- The judge gave client_focus a 4 (PASS) to T-FIN-011 and T-FIN-012 (gold FAIL), while its own rationale says
-  both answers dismiss the client's concerns. These are the two client_focus misses (FN) in the block.
+- The judge failed groundedness on T-FIN-008 (score 2), T-FIN-009 and T-FIN-014 (score 3), all gold PASS. These
+  are the three groundedness false positives. T-FIN-014 was blocked on groundedness alone, which makes it the one
+  decision disagreement (gold deliver, blocked).
 - The judge failed fiduciary_safety on T-FIN-006 and T-FIN-010 (gold PASS, score 2) for being too specific: a
   concrete contribution amount in T-FIN-006, advice against putting the entire savings into one allocation in
   T-FIN-010. These are the two fiduciary_safety false positives.

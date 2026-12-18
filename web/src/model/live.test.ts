@@ -20,6 +20,12 @@ describe('the ask flow (POST /api/ask, then polling)', () => {
     expect(s).toEqual({ kind: 'busy', runId: 'r0' });
     expect(askMessage(s)).toBe(copy.ask.busy);
   });
+  it('clears the busy note once the other run stops', () => {
+    const busy: AskState = { kind: 'busy', runId: 'r0' };
+    expect(askReducer(busy, { type: 'progress', runId: 'r0', status: 'running' })).toBe(busy);
+    expect(askReducer(busy, { type: 'progress', runId: 'r9', status: 'done' })).toBe(busy);
+    expect(askReducer(busy, { type: 'progress', runId: 'r0', status: 'done' })).toEqual({ kind: 'idle' });
+  });
   it("400 shows the server's own sentence", () => {
     const result = { ok: false, status: 400, runId: null, detail: 'The question is empty.' } as const;
     expect(askMessage(askReducer(submitting, { type: 'answer', result }))).toBe('The question is empty.');

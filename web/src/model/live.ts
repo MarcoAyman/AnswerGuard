@@ -39,6 +39,7 @@ export function askReducer(state: AskState, event: AskEvent): AskState {
     case 'unreachable':
       return state.kind === 'submitting' ? { kind: 'rejected', message: copy.states.error } : state;
     case 'progress':
+      if (state.kind === 'busy' && state.runId === event.runId && event.status !== 'running') return { kind: 'idle' };
       if (state.kind !== 'running' || state.runId !== event.runId || event.status === 'running') return state;
       return { kind: 'finished', runId: event.runId, status: event.status };
     case 'reset':
