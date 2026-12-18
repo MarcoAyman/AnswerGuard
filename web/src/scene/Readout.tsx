@@ -18,8 +18,8 @@ export function readout(id: StationId, state: SceneState | null, phase: ReplayPh
     if (landed.length === 0) return null;
     return (
       <ul className={css.readout}>
-        {landed.map((pin) => (
-          <li key={pin.patternId} className={css.hit}>
+        {landed.map((pin, k) => (
+          <li key={`${pin.patternId}-${k}`} className={css.hit}>
             <i className={css.hitMark} />
             <code>{pin.patternId}</code>
             <q className={css.hitSpan}>{pin.span}</q>

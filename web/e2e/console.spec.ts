@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { DIMENSIONS, FILES, type MetaBody } from '../src/api/types';
 import {
+  BODY_GLOSS,
   PROMPTS_RECORDED_SINCE,
   auditCount,
   copy,
@@ -156,6 +157,9 @@ test.describe('overview', () => {
     await expect(page.getByTestId('hero-replay')).toBeInViewport();
     if (info.project.name === 'desktop') await expect(page.getByTestId('scene')).toBeInViewport(); // first screen
     await expect(view).toContainText(evidenceLine(dataset.excerpts.length, dataset.conversations.length));
+    for (const [body, gloss] of Object.entries(BODY_GLOSS)) {
+      await expect(view.locator('abbr', { hasText: body }).first()).toHaveAttribute('title', gloss);
+    }
     const proof = page.getByTestId('proof-decisions');
     await expect(proof).toContainText(`${proofDecisions(m.decision.agree, m.decision.compared)} ${proofCaveat(m.n)}`);
     await expect(proof).toContainText(proofJudgeOnly(m.decision_judge_only.agree, m.decision_judge_only.compared));

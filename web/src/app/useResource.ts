@@ -14,9 +14,9 @@ export function useResource<T>(
   const [state, setState] = useState<Resource<T>>({ status: 'loading', data: null, error: null });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    setState({ status: 'loading', data: null, error: null });
     if (!load) return;
     let current = true;
-    setState({ status: 'loading', data: null, error: null });
     load().then(
       (data) => {
         if (current) setState({ status: 'ready', data, error: null });

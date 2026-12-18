@@ -5,6 +5,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useConsole } from '../app/useConsole';
 import { useResource } from '../app/useResource';
+import { Glossed } from '../components/Glossed';
 import { Glyph } from '../components/Glyph';
 import { ModelsStrip } from '../components/ModelsStrip';
 import { Empty, ErrorState, Loading } from '../components/States';
@@ -138,7 +139,9 @@ export function Overview() {
           {dataset.status === 'error' && <ErrorState onRetry={dataset.retry} />}
           {dataset.data && (
             <>
-              <p className={css.lead}>{evidenceLine(dataset.data.excerpts.length, dataset.data.conversations.length)}</p>
+              <p className={css.lead}>
+                <Glossed text={evidenceLine(dataset.data.excerpts.length, dataset.data.conversations.length)} />
+              </p>
               <a className="textlink" href={href({ view: 'evidence' })}>
                 {copy.overview.evidenceLink}
                 <Glyph name="chevron" size={14} />

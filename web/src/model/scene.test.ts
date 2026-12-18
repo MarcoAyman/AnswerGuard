@@ -42,6 +42,11 @@ describe('scene state from the replay card', () => {
     expect(state.pins.map((p) => p.patternId)).toEqual(card.hits.map((h) => h.pattern_id));
     for (const p of state.pins) expect(card.answerText).toContain(p.span);
   });
+  it('shows a hit to the end of its token: the GR-05 pin of T-FIN-007 reads $130,000, never $1', () => {
+    const pins = state.pins.filter((p) => p.patternId === 'GR-05');
+    if (card.itemId === 'T-FIN-007') expect(pins.map((p) => p.span)).toEqual(['grow to approximately $130,000']);
+    for (const p of state.pins) expect(p.span).not.toMatch(/\$\d$/);
+  });
   it('fills the three dials to the real scores', () => {
     expect(state.dials.map((d) => d.score)).toEqual(card.scores.map((s) => s.score));
     expect(state.dials.map((d) => d.fill)).toEqual(card.scores.map((s) => s.score / 5));
