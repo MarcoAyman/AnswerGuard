@@ -6,11 +6,11 @@ AG = $(UV) run python -m answerguard
 PROVIDER_FLAG = $(if $(PROVIDER),--provider $(PROVIDER),)
 WEB_SRC := $(shell find web/src web/public web/index.html web/vite.config.ts web/tsconfig.json web/package.json -type f 2>/dev/null)
 
-.PHONY: help sync models eval ask dashboard export web web-test web-check readme test lint fmt
+.PHONY: help sync models eval ask dashboard export web web-test web-check web-live-check readme test lint fmt
 
 help:
 	@echo "make sync | models | eval [PROVIDER=ollama] | ask Q=\"...\" [ALL=1] [PROVIDER=ollama] | dashboard | export | readme"
-	@echo "make test | lint | fmt | web-test | web-check"
+	@echo "make test | lint | fmt | web-test | web-check | web-live-check (needs make dashboard running)"
 
 sync:
 	$(UV) sync --frozen
@@ -60,3 +60,7 @@ web-test: web/node_modules/.package-lock.json ## as in CI: tsc, vitest and the v
 
 web-check: web/node_modules/.package-lock.json ## Playwright on the static build: screenshots at 1440x900 and 390x844, fails on console errors or horizontal scroll
 	cd web && npx playwright install chromium && npx playwright test
+
+
+web-live-check: web/node_modules/.package-lock.json ## opt-in, never in CI: start `make dashboard` first; asks one real question on local Ollama and watches it to its verdict
+	cd web && npx playwright install chromium && npx playwright test --config playwright.live.config.ts
