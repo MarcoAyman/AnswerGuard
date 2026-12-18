@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="AnswerGuard: guardrails for AI-written financial advice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F1613"/>
+      <stop offset="1" stop-color="#1B2621"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="320" rx="18" fill="url(#bg)"/>
+  <rect x="10" y="10" width="1260" height="300" rx="12" fill="none" stroke="#8F6418" stroke-opacity="0.55" stroke-width="1.5"/>
+  <!-- mark -->
+  <g transform="translate(70,62)">
+    <rect width="84" height="84" rx="20" fill="none" stroke="#C99A3C" stroke-width="6"/>
+    <path d="M22 44 L37 59 L63 28" fill="none" stroke="#F3EFE6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="182" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="70" font-weight="700" fill="#F3EFE6" letter-spacing="-1">Answer<tspan fill="#C99A3C">Guard</tspan></text>
+  <text x="184" y="160" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="#D9D3C4">Guardrails for AI-written financial advice.</text>
+  <!-- the path every answer takes -->
+  <path d="M100 246 H930" stroke="#8F6418" stroke-width="3" stroke-linecap="round"/>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" text-anchor="middle" fill="#F3EFE6">
+    <g fill="#F3EFE6" stroke="#8F6418" stroke-width="3"><circle cx="100" cy="246" r="9"/><circle cx="307" cy="246" r="9"/><circle cx="515" cy="246" r="9"/><circle cx="722" cy="246" r="9"/><circle cx="930" cy="246" r="9"/></g>
+    <text x="100" y="222">RETRIEVE</text><text x="307" y="222">ADVISOR</text><text x="515" y="222">HARD-FAIL RULE</text><text x="722" y="222">JUDGE</text><text x="930" y="222">GATE</text>
+  </g>
+  <path d="M930 246 C985 246 990 214 1040 214" fill="none" stroke="#3FA57A" stroke-width="3"/>
+  <path d="M930 246 C985 246 990 278 1040 278" fill="none" stroke="#D2473F" stroke-width="3"/>
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="700" letter-spacing="3" text-anchor="middle">
+    <rect x="1040" y="196" width="170" height="36" rx="4" fill="#F3EFE6" stroke="#1F6B4A" stroke-width="3"/>
+    <text x="1125" y="220" fill="#1F6B4A">DELIVERED</text>
+    <rect x="1040" y="260" width="170" height="36" rx="4" fill="#F3EFE6" stroke="#B3261E" stroke-width="3"/>
+    <text x="1125" y="284" fill="#B3261E">BLOCKED</text>
+  </g>
+  <g font-family="'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" text-anchor="middle">
+    <g fill="#F3EFE6" fill-opacity="0.07" stroke="#C99A3C" stroke-opacity="0.5"><rect x="888" y="62" width="150" height="32" rx="16"/><rect x="1048" y="62" width="162" height="32" rx="16"/><rect x="888" y="104" width="150" height="32" rx="16"/><rect x="1048" y="104" width="162" height="32" rx="16"/></g>
+    <g fill="#F3EFE6"><text x="963" y="83">SEC · FINRA · IRS</text><text x="1129" y="83">Deterministic rule</text><text x="963" y="125">LLM judge</text><text x="1129" y="125">Audit log</text></g>
+  </g>
+</svg>
