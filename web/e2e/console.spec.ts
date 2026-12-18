@@ -7,6 +7,7 @@ import {
   copy,
   dimensionAgreement,
   evidenceLine,
+  evidenceMatch,
   hardFailFigure,
   judgeRetrievalFigure,
   kappaFigure,
@@ -23,6 +24,7 @@ import { allRunsLocal, summaryBadge } from '../src/model/provider';
 import { VIEWS } from '../src/model/route';
 import { day } from '../src/model/runs';
 import { DWELL_MS, REPLAY_MS } from '../src/model/scene';
+import { filterDataset, isLong } from '../src/model/evidence';
 import { labelRows } from '../src/model/scorecard';
 import {
   allDetails,
@@ -327,6 +329,28 @@ test.describe('evidence', () => {
     await expectNoHorizontalScroll(page);
     await shot(page, info, 'evidence');
     expect(errors).toEqual([]);
+  });
+
+  test('long excerpts are folded, and the filter still finds their full text', async ({ page }, info) => {
+    await open(page, '#/evidence');
+    const long = dataset.excerpts.find((x) => isLong(x.text))!;
+    const card = page.getByTestId(`excerpt-${long.id}`);
+    const more = card.getByRole('button', { name: copy.evidence.showFull });
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await more.click();
+    await expect(card.getByRole('button', { name: copy.evidence.hideFull })).toHaveAttribute('aria-expanded', 'true');
+    const word = long.text.slice(-40);
+    const shown = filterDataset(dataset, word);
+    await page.getByTestId('evidence-filter').fill(word);
+    await expect(page.locator('[data-testid^="excerpt-"]')).toHaveCount(shown.excerpts.length);
+    await expect(page.getByTestId('evidence-match')).toHaveText(
+      evidenceMatch(shown.excerpts.length, dataset.excerpts.length, shown.conversations.length, dataset.conversations.length),
+    );
+    await shot(page, info, 'evidence-filtered');
+    await page.getByTestId('evidence-filter').fill('zzz-no-such-word');
+    await expect(page.getByTestId('view-evidence')).toContainText(copy.evidence.noMatch);
+    await page.getByRole('button', { name: copy.evidence.clear }).click();
+    await expect(page.locator('[data-testid^="excerpt-"]')).toHaveCount(dataset.excerpts.length);
   });
 
   test("a label's excerpt button scrolls to that excerpt and keeps the route", async ({ page }) => {

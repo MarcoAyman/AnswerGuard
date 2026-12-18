@@ -4,10 +4,10 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { copy } from '../copy';
 import type { ResultCard } from '../model/cards';
-import { STATIONS, sceneFromCard } from '../model/scene';
+import { STATIONS, readoutStation, sceneFromCard } from '../model/scene';
 import type { Layout } from './AssayScene';
 import { PathFigure } from './PathFigure';
-import { Readout, readout } from './Readout';
+import { Readout } from './Readout';
 import css from './scene.module.css';
 import { StationLegend } from './StationLegend';
 import { useReducedMotion } from './useReducedMotion';
@@ -38,7 +38,7 @@ export function ScenePanel({
   const kind = card?.kind ?? 'ask';
   useEffect(() => onStatus?.(status), [status, onStatus]);
 
-  const latest = (['gate', 'dials', 'comb'] as const).find((id) => readout(id, state, phase) !== null) ?? null;
+  const latest = readoutStation(phase);
   const at = phase.station >= 0 && !phase.moving ? STATIONS[phase.station].id : '';
   const path = <PathFigure state={state} phase={phase} kind={kind} />;
   return (

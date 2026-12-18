@@ -125,6 +125,12 @@ export const copy = {
     scriptedAnswer: 'Scripted answer, judged as written in eval runs',
     pointsTo: 'Excerpts the label points to',
     jump: 'On this page',
+    filterLabel: 'Filter by word',
+    filterPlaceholder: 'guarantee',
+    showFull: 'Show full text',
+    hideFull: 'Hide full text',
+    noMatch: 'Nothing matches this word.',
+    clear: 'Clear the filter',
     retrieved: 'Retrieved',
   },
   scorecard: {
@@ -206,6 +212,8 @@ export const copy = {
 export const BODY_GLOSS = { SEC: copy.gloss.sec, FINRA: copy.gloss.finra, IRS: copy.gloss.irs } as const;
 export const evidenceLine = (excerpts: number, conversations: number): string =>
   `${excerpts} verbatim SEC, FINRA and IRS excerpts. ${conversations} labelled conversations.`;
+export const evidenceMatch = (excerpts: number, allExcerpts: number, conversations: number, allConversations: number): string =>
+  `${excerpts} of ${allExcerpts} excerpts and ${conversations} of ${allConversations} conversations match.`;
 export const proofDecisions = (agree: number, compared: number): string =>
   `${agree} of ${compared} decisions match the labels.`;
 export const proofCaveat = (n: number): string => `One labeller, ${n} conversations.`;

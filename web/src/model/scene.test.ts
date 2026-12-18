@@ -1,3 +1,4 @@
+import { readoutStation, replayPhase as phaseAt, HANDOFF_MS as H, DWELL_MS as D } from './scene';
 import { describe, expect, it } from 'vitest';
 import { copy } from '../copy';
 import { exampleDetail, exportedModels } from '../testing/exported';
@@ -107,5 +108,17 @@ describe('replay timing (spec section 4, Motion)', () => {
     expect(peak).toBeGreaterThan(1);
     expect(peak).toBeLessThan(1.02);
     expect([handoffEase(-1), handoffEase(2)]).toEqual([handoffEase(0), 1]);
+  });
+});
+
+describe('the one readout a tall (phone) scene shows', () => {
+  const slot = H + D;
+  it('is the station the slip has reached or is heading to, never an earlier one', () => {
+    expect(readoutStation(phaseAt(0))).toBeNull();
+    expect(readoutStation(phaseAt(2 * slot + H + 1))).toBe('comb');
+    // moving on to the dials: the comb's hits make room at once
+    expect(readoutStation(phaseAt(3 * slot + 1))).toBe('dials');
+    expect(readoutStation(phaseAt(4 * slot + H + 1))).toBe('gate');
+    expect(readoutStation(phaseAt(1e9))).toBe('gate');
   });
 });

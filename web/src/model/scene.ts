@@ -124,6 +124,13 @@ export function replayPhase(elapsedMs: number): ReplayPhase {
     : { station, moving: false, t: 1, dwell: (within - HANDOFF_MS) / DWELL_MS, done: false };
 }
 
+/** The one station whose readout a tall scene has room for: the last of comb, dials and gate that the slip has
+ * reached or is heading to. An earlier station's readout makes room as soon as the slip moves on. */
+export function readoutStation(phase: ReplayPhase): 'comb' | 'dials' | 'gate' | null {
+  const order = ['gate', 'dials', 'comb'] as const;
+  return order.find((id) => STATIONS.findIndex((s) => s.id === id) <= phase.station) ?? null;
+}
+
 /** Has the slip settled at (or passed) station i, so the station shows its result? */
 export const reached = (phase: ReplayPhase, i: number): boolean =>
   i < phase.station || (i === phase.station && !phase.moving);
