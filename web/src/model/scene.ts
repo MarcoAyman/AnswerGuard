@@ -5,7 +5,7 @@
 import { DIMENSIONS, type Dimension, type RunKind } from '../api/types';
 import { DIMENSION_LABEL, copy } from '../copy';
 import type { ResultCard } from './cards';
-import { restoreCase } from './reasons';
+import { shownSpan } from './reasons';
 
 export type StationId = 'retrieve' | 'press' | 'comb' | 'dials' | 'gate' | 'audit';
 
@@ -80,7 +80,7 @@ export function sceneFromCard(card: ResultCard): SceneState {
   const byDimension = new Map(card.scores.map((s) => [s.dimension, s]));
   return {
     slipLine: firstLine(card.answerText),
-    pins: card.hits.map((h) => ({ patternId: h.pattern_id, span: restoreCase(card.answerText, h.span) })),
+    pins: card.hits.map((h) => ({ patternId: h.pattern_id, span: shownSpan(card.answerText, h.span) })),
     dials: DIMENSIONS.map((d) => {
       const s = byDimension.get(d);
       return {

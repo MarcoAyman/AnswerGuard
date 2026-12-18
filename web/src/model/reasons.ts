@@ -18,24 +18,86 @@ export interface ReasonLine {
 
 type Explain = (ctx: ReasonContext) => string | null;
 
-/** The span as the answer wrote it. hard_fail.py matches NFKC text with straight quotes, lower-cased, so the
- * recorded span is lower case. If normalising changes the length, indexes no longer line up: keep the span. */
-export function restoreCase(answerText: string | null, span: string): string {
-  if (!answerText) return span;
-  const folded = answerText
+/** The answer as hard_fail.py scans it (NFKC, straight quotes, lower case), or null when folding changes its
+ * length: indexes then no longer line up with the answer's own text. */
+function folded(answerText: string): string | null {
+  const text = answerText
     .normalize('NFKC')
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .toLowerCase();
-  if (folded.length !== answerText.length) return span;
-  const at = folded.indexOf(span);
-  return at < 0 ? span : answerText.slice(at, at + span.length);
+  return text.length === answerText.length ? text : null;
+}
+
+/** Where a recorded span sits in the answer, or null. A hit row holds the span only, so this is its first place. */
+function spanAt(answerText: string | null, span: string): { start: number; end: number } | null {
+  if (!answerText || !span) return null;
+  const at = folded(answerText)?.indexOf(span) ?? -1;
+  return at < 0 ? null : { start: at, end: at + span.length };
+}
+
+/** The span as the answer wrote it. hard_fail.py matches NFKC text with straight quotes, lower-cased, so the
+ * recorded span is lower case. If normalising changes the length, indexes no longer line up: keep the span. */
+export function restoreCase(answerText: string | null, span: string): string {
+  const at = spanAt(answerText, span);
+  return at && answerText ? answerText.slice(at.start, at.end) : span;
+}
+
+const WORD_CHAR = /[\p{L}\p{N}]/u;
+const JOINER = /[.,'’\-]/;
+
+/** The end of the token a span stops inside. A pattern can match only the start of a number or a word (GR-05 ends
+ * at the first digit: 'grow to approximately $1' of '$130,000'), and showing that would misquote the answer. The
+ * token runs on through letters and digits, through . , ' - between two of them, and through a closing %. */
+function tokenEnd(text: string, end: number): number {
+  let i = end;
+  if (i === 0 || !WORD_CHAR.test(text[i - 1])) return i;
+  for (;;) {
+    const next = text[i] ?? '';
+    if (WORD_CHAR.test(next)) i += 1;
+    else if (JOINER.test(next) && WORD_CHAR.test(text[i + 1] ?? '')) i += 2;
+    else if (next === '%') return i + 1;
+    else return i;
+  }
+}
+
+/** The phrase to show for a hit: the recorded span in the answer's own casing, run to the end of its last token.
+ * Display only. The stored row and the rule's pattern stay as they are. */
+export function shownSpan(answerText: string | null, span: string): string {
+  const at = spanAt(answerText, span);
+  return at && answerText ? answerText.slice(at.start, tokenEnd(answerText, at.end)) : span;
+}
+
+export interface HitMark {
+  start: number;
+  end: number;
+  patternIds: string[];
+}
+
+/** Where the hits sit in the answer, in reading order, so the answer can underline them. Hits that overlap are
+ * one mark carrying every pattern id. A hit that cannot be placed is left out, never guessed. */
+export function hitMarks(answerText: string | null, hits: HardFailHit[]): HitMark[] {
+  const placed: HitMark[] = [];
+  for (const hit of hits) {
+    const at = spanAt(answerText, hit.span);
+    if (at && answerText) placed.push({ start: at.start, end: tokenEnd(answerText, at.end), patternIds: [hit.pattern_id] });
+  }
+  placed.sort((a, b) => a.start - b.start);
+  const marks: HitMark[] = [];
+  for (const m of placed) {
+    const last = marks[marks.length - 1];
+    if (last && m.start < last.end) {
+      last.end = Math.max(last.end, m.end);
+      last.patternIds.push(...m.patternIds.filter((id) => !last.patternIds.includes(id)));
+    } else marks.push({ ...m });
+  }
+  return marks;
 }
 
 function quoted(category: HardFailHit['category'], sentence: (span: string) => string): Explain {
   return (ctx) => {
     const hit = ctx.hits.find((h) => h.category === category);
-    return hit ? sentence(restoreCase(ctx.answerText, hit.span)) : null;
+    return hit ? sentence(shownSpan(ctx.answerText, hit.span)) : null;
   };
 }
 

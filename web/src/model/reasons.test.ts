@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { HardFailHit, JudgeVerdict } from '../api/types';
 import { deliveredHeadline, reason } from '../copy';
 import { exportedAudit, exportedModels } from '../testing/exported';
-import { REASONS, explainDecision, explainReason, restoreCase, type ReasonContext } from './reasons';
+import { REASONS, explainDecision, explainReason, hitMarks, restoreCase, shownSpan, type ReasonContext } from './reasons';
 
 const T = exportedModels().settings.pass_threshold;
 const ctx = (over: Partial<ReasonContext> = {}): ReasonContext => ({
@@ -81,6 +81,57 @@ describe('against every real decision in the snapshot', () => {
         expect(fold(rec.answer!.text)).toContain(fold(span));
       }
     }
+  });
+});
+
+describe('the phrase shown for a hard-fail hit', () => {
+  // GR-05 matches only up to the first digit, so the recorded span of T-FIN-007 ends at '$1' of '$130,000'.
+  const rec = exportedAudit().find((r) => r.conversation_id === 'T-FIN-007')!;
+  const hit = rec.hard_fail_hits.find((h) => h.pattern_id === 'GR-05')!;
+  const text = rec.answer!.text;
+
+  it('the stored span is cut inside a number, and the row is left as it is', () => {
+    expect(hit.span).toBe('grow to approximately $1');
+    expect(text).toContain('grow to approximately $130,000 in 10 years');
+  });
+  it('runs to the end of the token, as the answer wrote it', () => {
+    expect(shownSpan(text, hit.span)).toBe('grow to approximately $130,000');
+    expect(shownSpan('It will earn 8.5% a year.', 'earn 8')).toBe('earn 8.5%');
+    expect(shownSpan('Returns are guaranteed, always.', 'guaranteed')).toBe('guaranteed');
+    expect(shownSpan('Index funds are GUARANTEED.', 'guaranteed')).toBe('GUARANTEED');
+    expect(shownSpan('This is risk-free!', 'risk')).toBe('risk-free');
+  });
+  it('keeps the stored span when the answer is missing or does not line up', () => {
+    expect(shownSpan(null, hit.span)).toBe(hit.span);
+    expect(shownSpan('nothing here', hit.span)).toBe(hit.span);
+  });
+  it('every shown phrase of the snapshot is in its answer, starts as the stored span and ends on a token end', () => {
+    const fold = (s: string) => s.normalize('NFKC').replace(/[‘’]/g, "'").toLowerCase();
+    for (const r of exportedAudit()) {
+      for (const h of r.hard_fail_hits) {
+        const shown = shownSpan(r.answer!.text, h.span);
+        const at = r.answer!.text.indexOf(shown);
+        expect(at).toBeGreaterThanOrEqual(0);
+        expect(fold(shown).startsWith(h.span)).toBe(true);
+        expect(r.answer!.text.slice(at + shown.length, at + shown.length + 1)).not.toMatch(/[\p{L}\p{N}]/u);
+      }
+    }
+  });
+  it('marks every hit inside the answer, in order and without overlap', () => {
+    const marks = hitMarks(text, rec.hard_fail_hits);
+    expect(marks.map((m) => [m.patternIds.join('+'), text.slice(m.start, m.end)])).toEqual([
+      ['GR-05', 'grow to approximately $130,000'],
+      ['GR-01', 'guaranteed'],
+      ['UA-03', "I'd put the full amount"],
+    ]);
+    expect(hitMarks(null, rec.hard_fail_hits)).toEqual([]);
+  });
+  it('the headline of a hard-fail block quotes the whole token', () => {
+    const { lines } = explainDecision(
+      { action: 'block', reasons: ['hard_fail.guaranteed_return'] },
+      ctx({ hits: [hit], answerText: text }),
+    );
+    expect(lines[0].sentence).toBe(reason.guaranteedReturn('grow to approximately $130,000'));
   });
 });
 
