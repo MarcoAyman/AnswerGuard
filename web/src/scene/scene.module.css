@@ -36,7 +36,9 @@
 .labels[data-mode='beside'] .foot[data-latest='false'] { display: none; }
 .labels[data-mode='beside'] .readout li { justify-content: flex-end; }
 /* The one latest readout keeps its words (a code or a bare score alone says nothing) and wraps in its column. */
-.labels[data-mode='beside'] .foot { max-width: 45%; }
+/* It sits in the empty top right corner, clear of every machine. */
+.labels[data-mode='beside'] .foot { top: var(--space-3) !important; transform: none; max-width: 58%; }
+.labels[data-mode='beside'] .score { flex-wrap: nowrap; }
 .labels[data-mode='beside'] .readout { white-space: normal; padding: 6px 8px; border-radius: 2px; background: color-mix(in srgb, var(--inset) 84%, transparent); }
 .labels[data-mode='beside'] .readout li { flex-wrap: wrap; row-gap: 0; }
 

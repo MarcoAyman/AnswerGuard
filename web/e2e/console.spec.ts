@@ -428,3 +428,84 @@ test.describe('audit log', () => {
     await expect(page.getByTestId('result-card')).toContainText(first.question);
   });
 });
+
+test.describe('whole console', () => {
+  const PAGES = [
+    ['overview', ''],
+    ['live', '#/live'],
+    ['evidence', '#/evidence'],
+    ['scorecard', '#/scorecard'],
+    ['audit', '#/audit'],
+  ] as const;
+  const ORIGIN = 'http://127.0.0.1:4173/';
+
+  for (const [view, hash] of PAGES) {
+    test(`${view}: no console error, no sideways scroll, nothing fetched from another host`, async ({ page }, info) => {
+      const foreign: string[] = [];
+      page.on('request', (r) => {
+        const url = r.url();
+        if (!url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('blob:')) foreign.push(url);
+      });
+      const errors = await open(page, hash);
+      await expect(page.getByTestId(`view-${view}`)).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await expectNoHorizontalScroll(page);
+      await shot(page, info, `final-${view}`);
+      expect(errors).toEqual([]);
+      expect(foreign).toEqual([]);
+    });
+  }
+
+  test('the three fonts load from the build itself', async ({ page }) => {
+    await open(page, '');
+    const families = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
+    });
+    for (const family of ['Newsreader Variable', 'Schibsted Grotesk Variable', 'IBM Plex Mono']) {
+      expect(families).toContain(family);
+    }
+  });
+
+  test('pass and block always carry an icon and a word', async ({ page }) => {
+    for (const hash of [`#/live/${exampleDetail().summary.id}`, '#/audit']) {
+      await open(page, hash);
+      const stamps = await page.getByTestId('verdict-stamp').all();
+      expect(stamps.length).toBeGreaterThan(0);
+      for (const stamp of stamps) {
+        await expect(stamp.locator('svg')).toHaveCount(1);
+        await expect(stamp).toHaveText(new RegExp(`${copy.verdict.delivered}|${copy.verdict.blocked}`));
+      }
+    }
+  });
+
+  test('no glass, gradient or glow is rendered anywhere', async ({ page }) => {
+    for (const [, hash] of PAGES) {
+      await open(page, hash);
+      const bad = await page.evaluate(() =>
+        [...document.querySelectorAll('*')].flatMap((el) => {
+          const cs = getComputedStyle(el);
+          const hits: string[] = [];
+          if (cs.backdropFilter && cs.backdropFilter !== 'none') hits.push('backdrop-filter');
+          if (cs.backgroundImage.includes('gradient')) hits.push('gradient');
+          if (cs.textShadow !== 'none') hits.push('text-shadow');
+          return hits.map((h) => `${el.tagName.toLowerCase()}.${el.className}: ${h}`);
+        }),
+      );
+      expect(bad).toEqual([]);
+    }
+  });
+
+  test('every keyboard stop on the Overview shows its focus ring', async ({ page }) => {
+    await open(page, '');
+    for (let i = 0; i < 15; i += 1) {
+      await page.keyboard.press('Tab');
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null;
+        return el ? { tag: el.tagName, outline: getComputedStyle(el).outlineStyle } : null;
+      });
+      if (!stop || stop.tag === 'BODY') break;
+      expect(stop.outline).not.toBe('none');
+    }
+  });
+});
