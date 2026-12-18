@@ -202,6 +202,8 @@ export const copy = {
   },
 } as const;
 
+/** The three bodies whose excerpts the console quotes, spelled out. */
+export const BODY_GLOSS = { SEC: copy.gloss.sec, FINRA: copy.gloss.finra, IRS: copy.gloss.irs } as const;
 export const evidenceLine = (excerpts: number, conversations: number): string =>
   `${excerpts} verbatim SEC, FINRA and IRS excerpts. ${conversations} labelled conversations.`;
 export const proofDecisions = (agree: number, compared: number): string =>

@@ -115,3 +115,5 @@ button:disabled { cursor: not-allowed; }
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg);
   font-family: var(--font-mono); font-size: 13px; line-height: 1.55; scrollbar-width: thin;
 }
+
+abbr[title] { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; cursor: help; }

@@ -2,8 +2,7 @@
  * judge's rationale, the excerpts, the answer (withheld when blocked), then the raw rows and the exact prompts. */
 
 import type { ReactNode } from 'react';
-import type { Rule } from '../api/types';
-import { PROMPTS_RECORDED_SINCE, alsoLine, attemptLabel, copy, promptNotRecorded, reason, scoreOf, thresholdMark } from '../copy';
+import { BODY_GLOSS, PROMPTS_RECORDED_SINCE, alsoLine, attemptLabel, copy, promptNotRecorded, reason, scoreOf, thresholdMark } from '../copy';
 import type { ExcerptLine, PromptCall, PromptSet, RawRows, ResultCard as Card, ScoreLine } from '../model/cards';
 import { providerBadge } from '../model/provider';
 import { hitMarks, shownSpan } from '../model/reasons';
@@ -15,7 +14,6 @@ import { ProviderBadge } from './ProviderBadge';
 import css from './ResultCard.module.css';
 import { VerdictStamp } from './VerdictStamp';
 
-const GLOSS: Record<Rule['source_body'], string> = { SEC: copy.gloss.sec, FINRA: copy.gloss.finra, IRS: copy.gloss.irs };
 
 export function ScoreRow({ line, threshold }: { line: ScoreLine; threshold: number }) {
   return (
@@ -63,7 +61,7 @@ export function ExcerptList({ kind, excerpts, labelled }: { kind: Card['excerpts
               <p className={css.excerptMeta}>
                 {e.sourceBody && (
                   <span>
-                    {e.sourceBody} · {GLOSS[e.sourceBody]}
+                    {e.sourceBody} · {BODY_GLOSS[e.sourceBody]}
                   </span>
                 )}
                 <Mono>{e.id}</Mono>

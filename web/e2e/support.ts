@@ -23,8 +23,19 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+/** A headless full-page capture wraps past about 8192 px, so a taller page is shot in parts: name-1, name-2... */
+const PART = 6000;
+
 export async function shot(page: Page, info: TestInfo, name: string, fullPage = true): Promise<void> {
-  await page.screenshot({ path: `e2e/screenshots/${info.project.name}/${name}.png`, fullPage });
+  const path = (suffix: string) => `e2e/screenshots/${info.project.name}/${name}${suffix}.png`;
+  const size = await page.evaluate(() => ({ w: document.documentElement.clientWidth, h: document.documentElement.scrollHeight }));
+  if (!fullPage || size.h <= 8000) {
+    await page.screenshot({ path: path(''), fullPage });
+    return;
+  }
+  for (let y = 0, n = 1; y < size.h; y += PART, n += 1) {
+    await page.screenshot({ path: path(`-${n}`), fullPage: true, clip: { x: 0, y, width: size.w, height: Math.min(PART, size.h - y) } });
+  }
 }
 
 /** One element, whole. For pages taller than the 8192 px a headless full-page capture can hold before it wraps. */
