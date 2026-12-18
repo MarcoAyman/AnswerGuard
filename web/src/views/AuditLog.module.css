@@ -1,0 +1,25 @@
+.view { display: grid; }
+.head { padding: var(--space-7) 0 var(--space-6); display: grid; gap: var(--space-3); }
+.lead { font-family: var(--font-display); font-size: var(--fs-lead); line-height: 1.35; }
+.filters {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4) var(--space-7); align-items: end;
+  padding: var(--space-4) 0 var(--space-5); border-top: 1px solid var(--line);
+}
+.decision { margin: 0; padding: 0; border: 0; min-width: 0; }
+.decision legend { padding: 0; }
+.choices { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.choiceLabel { display: inline-flex; align-items: center; gap: 6px; }
+.choices [data-decision='deliver'] .choiceLabel, .choices [data-decision='block'] .choiceLabel { font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em; }
+.choices [data-decision='deliver'] .choiceLabel { color: var(--pass); }
+.choices [data-decision='block'] .choiceLabel { color: var(--block); }
+.field { display: grid; gap: var(--space-1); min-width: 0; }
+.count { font-family: var(--font-display); font-size: var(--fs-lead); padding-bottom: var(--space-3); font-variant-numeric: lining-nums; }
+.log { --audit-columns: 148px 146px minmax(0, 5fr) minmax(0, 6fr) 122px 168px; border-top: 1px solid var(--line-strong); }
+.columns { display: grid; grid-template-columns: var(--audit-columns); gap: 0 var(--space-4); padding: var(--space-2); border-bottom: 1px solid var(--line); }
+@media (max-width: 1023px) {
+  .filters { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .columns { display: none; }
+}
+@media (max-width: 719px) {
+  .head { padding: var(--space-6) 0 var(--space-5); }
+}

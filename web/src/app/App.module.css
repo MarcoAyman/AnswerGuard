@@ -7,4 +7,3 @@
 .skip:focus { transform: none; }
 .main { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter) var(--space-8); }
 .main:focus { outline: none; }
-.placeholder { padding-top: var(--space-7); }
