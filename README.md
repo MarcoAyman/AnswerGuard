@@ -4,7 +4,7 @@ AnswerGuard is a two-agent harness. An **advisor** LLM answers a client's questi
 excerpts only, citing and quoting them. Before the answer reaches the client, a **deterministic hard-fail rule**
 and a **blind LLM judge** inspect it. The judge scores groundedness, client focus and fiduciary safety on a 1-5
 scale. The harness then delivers the answer or blocks it. Every decision is written to an audit log and shown in a
-local Streamlit dashboard.
+local web console (FastAPI + React) that also runs as a static snapshot.
 
 ## Results
 
@@ -89,14 +89,17 @@ How to read it:
 |---|---|---|
 | 0 load | validates `data/rules/rules.jsonl` and `data/conversations/labelled.jsonl` | validated copies |
 | 1 retrieve | BM25 (pure Python) picks the advisor's top excerpts for the question | `retrieval.jsonl` |
-| 2 advise | `eval`: the scripted answer is passed through. `ask`: the advisor LLM returns JSON with `cited_rule_ids` and `quotes`, or refuses | `answers.jsonl` |
+| 2 advise | `eval`: the scripted answer is passed through. `ask`: the advisor LLM returns JSON with `cited_rule_ids` and `quotes`, or refuses | `answers.jsonl`, `requests.jsonl` (ask) |
 | 3 hard_fail | regex patterns in `config/hard_fail.yaml` for `guaranteed_return` and `unlicensed_advice`, with a negation window | `hard_fail.jsonl` |
-| 4 judge | a judge from a different model family sees only the question, the answer and its own BM25 evidence for question + answer, and scores groundedness, client focus and fiduciary safety | `verdicts.jsonl` (evidence ids and raw replies kept) |
+| 4 judge | a judge from a different model family sees only the question, the answer, its own BM25 evidence for question + answer and, in an ask run, the advisor's excerpts, and scores groundedness, client focus and fiduciary safety | `verdicts.jsonl` (evidence ids and raw replies kept), `requests.jsonl` |
 | 5 decide | block on any hard-fail hit, judge FAIL, citation failure or error; otherwise deliver | `decisions.jsonl`, `audit.jsonl` |
 | 6 evaluate | `eval` only: agreement, Cohen's kappa, confusion matrices, decision agreement with and without the hard-fail rule, hard-fail precision and recall, advisor and judge-evidence recall | `metrics.json`, `disagreements.jsonl` |
 
 Every stage folder in `runs/<timestamp>_<kind>/` holds a `manifest.json`: inputs and outputs with sha256 and row
 counts, counts, provider, model, prompt sha and git sha.
+`requests.jsonl` holds the exact system and user messages of every model call, a JSON repair turn included, and
+never a header or a key. A prompt is two files, `prompts/<agent>.system.md` and `<agent>.user.md`, and its sha
+covers both.
 
 What the code enforces:
 - **Corpus.** Every excerpt has `source_body` SEC, FINRA or IRS and an https URL on an official host.
@@ -119,24 +122,35 @@ make models                   # pulls gemma4:12b-it-qat and qwen3.5:9b, builds t
 make eval                     # judge the labelled answers -> runs/<timestamp>_eval/
 make ask Q="How much can I contribute to an IRA?"
 make ask ALL=1                # the advisor answers every labelled question
-make dashboard                # Streamlit on 127.0.0.1, port 8501
+make dashboard                # the console on http://127.0.0.1:8502 (API + the React build)
+make export                   # the console's data for static mode -> web/public/data/
 make readme                   # refresh the results block from the latest eval run
-make test                     # also: make lint, make fmt
+make test                     # also: make lint, make fmt, make web-test, make web-check
 ```
 
 The NVIDIA profile is optional: copy `.env.example` to `.env` and set `NVIDIA_API_KEY`. `PROVIDER=ollama`
 forces local models for one command (`make eval PROVIDER=ollama`).
 
-The dashboard reads `runs/` and the committed `docs/results/example_run/`:
-- **Run**: an Ask box that starts an `ask` run through the same runner and selects it. One pane per stage shows
-  its input files, what it did (counts, provider, model, prompt sha), its output files with sha256 and row counts,
-  and a preview of its main output, shown only if the file still matches its manifest. Every answer is listed
-  with its outcome; a blocked answer is labelled "blocked, not delivered" and its text stays in a withheld
-  section.
-- **Judge eval**: judge vs gold per dimension, decision agreement with and without the hard-fail rule, hard-fail
-  vs gold, advisor and judge-evidence recall, the gold-vs-judge table and the disagreements.
-- **Audit log**: every audit record across runs, filtered by action, reason and run, with a drill-down to one
-  record: both evidence sets, the judge's verdict and raw reply from `verdicts.jsonl`, and the full record.
+The console is a FastAPI app on 127.0.0.1 that serves `/api` and the React build in `web/dist`. It reads `runs/`
+and the committed `docs/results/example_run/`, and every figure it shows comes from those run files:
+- **Overview**: what AnswerGuard does, a replay of a blocked answer through the advisor, the hard-fail rule, the
+  judge and the gate, the two models it is built for and where the next run goes, the data it stands on, and the
+  latest eval figures with their n.
+- **Live run**: an Ask box with a "Run on" choice (Auto, NVIDIA cloud, local Ollama). A choice that cannot run is
+  disabled with its reason. It starts an `ask` run through the same runner as the CLI. Each stage shows its sentence,
+  status, counts, provider and model as its manifest appears. Each answer gets a card: the verdict, the reason as
+  a plain sentence, the three scores with the judge's rationales, the excerpts with links to the official source,
+  the answer (withheld when blocked), the raw rows, and the exact system and user messages sent to each model.
+- **Evidence**: every excerpt with its citation and official link, every labelled conversation, a word filter
+  over their full text, and the sources and provenance notes.
+- **Judge scorecard**: the latest eval run against the human labels, per dimension and for the decision, with
+  Cohen's kappa, the hard-fail rule, retrieval, a label-by-label table and the disagreements.
+- **Audit log**: every audit record of the listed runs, filtered by decision, reason and run, each opening its
+  result card.
+
+Every run is labelled with the provider its manifests recorded. `make export` writes the same API bodies to
+`web/public/data/`: the example run and the 3 newest finished ask runs. The built console then runs with no
+backend (`cd web && npm run preview`, or any static host); asking is off there, and the page says why.
 
 ## Layout
 
@@ -145,9 +159,9 @@ config/             settings.yaml (provider profiles, threshold, top-k), hard_fa
 prompts/            advisor.system.md, advisor.user.md, judge.system.md, judge.user.md
 data/rules/         rules.jsonl (generated), sources.yaml, SOURCES.md
 data/conversations/ labelled.jsonl, PROVENANCE.md
-src/answerguard/    models, corpus, retrieve, llm, advisor, hard_fail, judge, decide, metrics, manifest,
-                    stage_view, runner, results, cli
-dashboard/          app.py (navigation), pages/ (run, judge_eval, audit_log), dash_common.py
+src/answerguard/    models, corpus, retrieve, llm, prompt, advisor, hard_fail, judge, decide, metrics,
+                    manifest, stage_view, runner, results, bodies, jobs, api, export, cli
+web/                the console: src/ (api, model, copy, scene, views, components), public/data/, e2e/
 scripts/            fetch_corpus.py, migrate_conversations.py, check_labels.py
 docs/specs/         the design
 docs/results/       latest.json and example_run/ (committed copies of the latest eval run)
@@ -156,8 +170,14 @@ docs/results/       latest.json and example_run/ (committed copies of the latest
 ## Tests
 
 `make test` runs without network, keys or models: a `FakeLLM` returns canned replies, the HTTP client is tested
-with `httpx.MockTransport`, and every dashboard page is rendered with Streamlit's `AppTest` on runs made by the
-real runner. CI runs `ruff check`, `ruff format --check` and `pytest`.
+with `httpx.MockTransport`, and every API endpoint is called through FastAPI's `TestClient` on runs made by the
+real runner. `make web-test` type-checks the console, runs its unit tests (vitest, against the exported run data)
+and builds it. `make web-check` drives the static build with Playwright at 1440×900 and 390×844, saves
+screenshots, and fails on a console error or a sideways scroll; states the snapshot holds no run for (a failed
+run, a running run, files changed after a run) are checked against a mocked API. `make web-live-check` is opt-in
+and never runs in CI: with `make dashboard` running, it asks one real question on local Ollama and watches it to
+its verdict. CI runs `ruff check`, `ruff format --check` and `pytest`, and in a second job `npm ci`,
+`tsc --noEmit`, `vitest run` and `vite build`.
 
 ## History
 
